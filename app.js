@@ -1,5 +1,5 @@
 'use strict';
-const VER='D-05',KEY='dennik1',TOK='dennik1-kluc';
+const VER='D-06',KEY='dennik1',TOK='dennik1-kluc';
 const API='https://api.airtable.com/v0/appR5DyFuM5yr6TCI/tblmJBPcPnrfOqwvD';
 const F={date:'fldAU8nXzxcXphmKp',kg:'fld5ZImPJkBcTb4Gp',tuk:'fldFE6PTgbUkNpQX8',podk:'fldppXbApgYYGZRJr',visc:'fldefXxTjEHXenAXg',pas:'fldS1XoOlTkJQJbta',drinky:'fld8lDynTiBRKjQ1p',
  abc:'fldvdK0gfQRxdopce',cv:'fldQsgk7hQKPIRBcX',ch:'fld35u3SjEszDMCiV',kava:'fld0XHlaJrxxv1mcl',mask:'fldG0H487Kc1OvHes',esp:'fld755req3ncvPFOf',ua:'fldANg69M44GBvXrb',spanok:'fldr4InRsoAWiIePa',kroky:'fldQLiQGJavG3uO68',spanh:'fldtAv42X8F85K65O'};
@@ -71,6 +71,7 @@ ua:'<g stroke="none"><path d="M3 5h18v7H3Z" fill="#2f7fe0"/><path d="M3 12h18v7H
 esp:'<g stroke="none"><path d="M3 5h18v14H3Z" fill="#d3352f"/><path d="M3 8.500h18v7H3Z" fill="#ffc83d"/></g><rect x="3" y="5" width="18" height="14" stroke="none"/>',
 drink:'<path d="M7 3.500h10l-.6 5.300a4.400 4.400 0 0 1-8.800 0ZM12 13.200v6.800M8.500 20.500h7M7.500 8h9"/>'};
 const ic=k=>`<svg class="ic" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">${I[k]}</svg>`;
+const EQ='<span class="ar eq"></span>'; // modry bod = bez zmeny
 const LO=['tuk','podk','visc','pas'];
 const card=()=>`<div class="p"><div class="w"><button class="pm" data-k="-.05" aria-label="Menej">−</button><button class="kgb" data-n="kg"><span class="n" id="v-kg"></span></button><button class="pm" data-k=".05" aria-label="Viac">+</button></div><div class="w"><span></span><div class="av" id="avg"></div><span></span></div><svg class="sp" id="sp" viewBox="0 0 280 36" preserveAspectRatio="none" aria-hidden="true"></svg><div class="four">${LO.map(k=>`<button class="st" data-n="${k}"><small>${NUM[k][0]}</small><b id="v-${k}"></b></button>`).join('')}</div></div>`;
 function spark(){const P=[];for(let i=29;i>=0;i--){const v=day(add(cur,-i)).kg;if(v!=null)P.push([29-i,v])}if(P.length<2)return'';
@@ -104,8 +105,8 @@ function paint(){const d=day(cur),x=dt(cur),av=avg7(cur),yr=cur.slice(0,4)!==tod
  $('title').setAttribute('aria-label',DL[x.getDay()]+' '+x.getDate()+'. '+(x.getMonth()+1)+'. '+cur.slice(0,4)+', prejsť na dnešok');
  $('next').style.visibility=cur>=today()?'hidden':'';
  for(const k of ['kg',...LO]){const v=d[k]??last(k,cur),o=ago(k,cur),t=$('v-'+k),df=v==null||o==null?0:Math.round((v-o)*100)/100;
-  t.innerHTML=(v==null?'–':k==='kg'?fkg(v)+'<small>kg</small>':f(v,k==='tuk'||k==='podk'?1:v%1?1:0))+(df?`<span class="ar ${df<0?'dn-':'up-'}">${df<0?'▼':'▲'}</span>`:'');
-  t.classList.toggle('dim',d[k]==null);t.closest('button').setAttribute('aria-label',NUM[k][0]+' '+(v==null?'bez údaja':f(v))+(df?df<0?', klesá':', stúpa':''))}
+  t.innerHTML=(v==null?'–':k==='kg'?fkg(v)+'<small>kg</small>':f(v,k==='tuk'||k==='podk'?1:v%1?1:0))+(df?`<span class="ar ${df<0?'dn-':'up-'}">${df<0?'▼':'▲'}</span>`:v!=null&&o!=null?EQ:'');
+  t.classList.toggle('dim',d[k]==null);t.closest('button').setAttribute('aria-label',NUM[k][0]+' '+(v==null?'bez údaja':f(v))+(df?df<0?', klesá':', stúpa':v!=null&&o!=null?', bez zmeny':''))}
  $('avg').textContent=av==null?'':'priemer 7 dní: '+f(av)+' kg';$('sp').innerHTML=spark();
  $('day').querySelectorAll('[data-a]').forEach(b=>{const on=d.drinky=== +b.dataset.a;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
  $('day').querySelectorAll('[data-h]').forEach(b=>{const on=!!d[b.dataset.h];b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);
@@ -123,7 +124,9 @@ function table(){const t=today(),n=new Date(+mon.slice(0,4),+mon.slice(5),0).get
 const G=[['kg','Hmotnosť','kg','#c3ee6b',2],['tuk','Telesný tuk','%','#ffb366',1],['visc','Viscerálny tuk','','#c79bff',1],['pas','Pás','cm','#6fb4ff',1]];
 let gOn={kg:1,tuk:1,visc:1,pas:1};try{const s=JSON.parse(localStorage.getItem('dennik1-graf'));if(s&&G.some(x=>s[x[0]]))gOn=s}catch{}
 function graph(){const t=today(),mo=add(t,-((dt(t).getDay()+6)%7)),R=$('right');
- const W=[];for(let i=span-1;i>=0;i--){const s=add(mo,-7*i),o={s};for(const[k]of G){const a=[];for(let j=0;j<7;j++){const v=day(add(s,j))[k];if(v!=null)a.push(v)}o[k]=a.length?a.reduce((x,y)=>x+y,0)/a.length:null}W.push(o)}
+ const dd=span===7||span===30,W=[];$('rTitle').textContent='Graf · '+(dd?'po dňoch':'týždenné priemery');
+ if(dd)for(let i=span-1;i>=0;i--){const s=add(t,-i),o={s};for(const[k]of G)o[k]=day(s)[k]??null;W.push(o)}
+ else for(let i=span-1;i>=0;i--){const s=add(mo,-7*i),o={s};for(const[k]of G){const a=[];for(let j=0;j<7;j++){const v=day(add(s,j))[k];if(v!=null)a.push(v)}o[k]=a.length?a.reduce((x,y)=>x+y,0)/a.length:null}W.push(o)}
  const on=G.filter(g=>gOn[g[0]]),w=Math.min(1000,R.clientWidth-(wide()?32:16))-26;
  const free=R.clientHeight-(wide()?122:112)-on.length*(wide()?30:24)-34,h=Math.max(56,Math.min(wide()?300:230,free/on.length));
  const X=i=>36+(i+.5)*(w-42)/span;
@@ -134,16 +137,16 @@ function graph(){const t=today(),mo=add(t,-((dt(t).getDay()+6)%7)),R=$('right');
   const Y=q=>8+(hi-q)/(hi-lo)*(h-16);let a='',b='';P.forEach(([i,q],j)=>{const p=X(i).toFixed(1)+' '+Y(q).toFixed(1);if(j){const m=X(P[j-1][0]).toFixed(1)+' '+Y(P[j-1][1]).toFixed(1);i-P[j-1][0]===1?a+=`M${m}L${p}`:b+=`M${m}L${p}`}});
   let gr='';for(let q=lo;q<=hi;q+=st0)gr+=`<line x1="34" x2="${w}" y1="${Y(q)}" y2="${Y(q)}" stroke="#2a3531"/><text x="28" y="${Y(q)+4}" text-anchor="end">${q}</text>`;
   const l=v[v.length-1],d=Math.round((l-v[0])*10)/10;
-  return head(`${f(l)}${un?' '+un:''}${d?` <em class="${d<0?'dn-':'up-'}">${d<0?'▼':'▲'} ${f(Math.abs(d))}</em>`:''}`)+`<svg class="gr" viewBox="0 0 ${w} ${h}" role="img" aria-label="${n}, týždenný priemer">${gr}<path d="${b}" stroke="${c}" stroke-width="1.6" stroke-dasharray="2 4" fill="none"/><path d="${a}" stroke="${c}" stroke-width="2.4" stroke-linecap="round" fill="none"/>${P.map(([i,q])=>`<circle cx="${X(i)}" cy="${Y(q)}" r="${span>26&&!wide()?1.8:3}" fill="${c}"><title>Týždeň od ${dt(W[i].s).getDate()}.${dt(W[i].s).getMonth()+1}.: ${f(q)} ${un}</title></circle>`).join('')}</svg>`};
- let lab='',lx=-99;W.forEach((q,i)=>{const d=dt(q.s),x=X(i);if(x-lx>=44){lab+=`<text x="${Math.min(x,w-19)}" y="12" text-anchor="middle">${d.getDate()}.${d.getMonth()+1}.</text>`;lx=x}});
- R.innerHTML=`<div class="seg">${[[13,'3 mes.'],[26,'6 mes.'],[52,'Rok']].map(([n,l])=>`<button data-s="${n}" class="plate${n===span?' on':''}">${l}</button>`).join('')}</div>
+  return head(`${dd&&k==='kg'?fkg(l):f(l)}${un?' '+un:''}${d?` <em class="${d<0?'dn-':'up-'}">${d<0?'▼':'▲'} ${f(Math.abs(d))}</em>`:P.length>1?' '+EQ:''}`)+`<svg class="gr" viewBox="0 0 ${w} ${h}" role="img" aria-label="${n}, ${dd?'po dňoch':'týždenný priemer'}">${gr}<path d="${b}" stroke="${c}" stroke-width="1.6" stroke-dasharray="2 4" fill="none"/><path d="${a}" stroke="${c}" stroke-width="2.4" stroke-linecap="round" fill="none"/>${P.map(([i,q])=>`<circle cx="${X(i)}" cy="${Y(q)}" r="${span>26&&!wide()?1.8:3}" fill="${c}"><title>${dd?'':'Týždeň od '}${dt(W[i].s).getDate()}.${dt(W[i].s).getMonth()+1}.: ${f(q)} ${un}</title></circle>`).join('')}</svg>`};
+ let lab='',lx=-99;W.forEach((q,i)=>{const d=dt(q.s),x=X(i);if(x-lx>=(span===7?33:44)){lab+=`<text x="${Math.min(x,w-19)}" y="12" text-anchor="middle">${span===7?DN[d.getDay()]:d.getDate()+'.'+(d.getMonth()+1)+'.'}</text>`;lx=x}});
+ R.innerHTML=`<div class="seg">${[[7,'Týždeň'],[30,'Mesiac'],[13,'3 mes.'],[26,'6 mes.']].map(([n,l])=>`<button data-s="${n}" class="plate${n===span?' on':''}">${l}</button>`).join('')}</div>
  <div class="sw">${G.map(([k,n,,c])=>`<button class="swb${gOn[k]?' on':''}" data-g="${k}" aria-pressed="${!!gOn[k]}"><i style="--c:${c}"></i>${{kg:'Hmotn.',tuk:'Tuk',visc:'Viscer.',pas:'Pás'}[k]}</button>`).join('')}</div>
  <div class="paper br gp">${on.map(one).join('')}<svg class="gr" viewBox="0 0 ${w} 16">${lab}</svg></div>`;
  R.querySelectorAll('[data-s]').forEach(e=>e.onclick=()=>{span=+e.dataset.s;graph()});
  R.querySelectorAll('[data-g]').forEach(e=>e.onclick=()=>{const k=e.dataset.g;if(gOn[k]&&on.length===1)return;gOn[k]=gOn[k]?0:1;try{localStorage.setItem('dennik1-graf',JSON.stringify(gOn))}catch{}graph()})}
 function more(){const on=!!token();
  $('right').innerHTML=`<div class="paper br"><h2>Airtable</h2><p id="ms"></p>${on?'<button class="plate big" id="full">Načítať všetko znova</button><button class="plate big" id="out">Odpojiť zariadenie</button>':'<p>Vlož prístupový kľúč. Uloží sa len v tomto zariadení.</p><input class="inp" id="key" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Prístupový kľúč"><button class="plate big" id="paste">Vložiť zo schránky</button><button class="plate big" id="conn">Pripojiť</button>'}</div>
- <div class="paper br"><h2>Záloha</h2><p>Zapísaných dní: ${Object.keys(st.days).length}</p><button class="plate big" id="save">Uložiť zálohu</button><button class="plate big" id="imp" ${on&&st.full?'':'disabled'}>Načítať zo súboru</button><p class="sub">${on&&st.full?'Doplní len prázdne miesta, nič neprepíše.':'Súbor sa dá načítať až po pripojení.'}</p><input type="file" id="file" accept=".json,application/json" hidden></div><div class="paper br"><p>Šípka ukazuje zmenu oproti hodnote spred 30 dní. Krivka pod váhou je posledných 30 dní.</p><p>Spánok a kroky posiela ranná skratka. Spánok sa zapne od 7 hodín, Chôdza od 8 000 krokov, vždy za včerajšok.</p><p class="sub">Denník, verzia ${VER}</p></div>`;
+ <div class="paper br"><h2>Záloha</h2><p>Zapísaných dní: ${Object.keys(st.days).length}</p><button class="plate big" id="save">Uložiť zálohu</button><button class="plate big" id="imp" ${on&&st.full?'':'disabled'}>Načítať zo súboru</button><p class="sub">${on&&st.full?'Doplní len prázdne miesta, nič neprepíše.':'Súbor sa dá načítať až po pripojení.'}</p><input type="file" id="file" accept=".json,application/json" hidden></div><div class="paper br"><p>Šípka ukazuje zmenu oproti hodnote spred 30 dní, modrý bod znamená bez zmeny. Krivka pod váhou je posledných 30 dní.</p><p>Spánok a kroky posiela ranná skratka. Spánok sa zapne od 7 hodín, Chôdza od 8 000 krokov, vždy za včerajšok.</p><p class="sub">Denník, verzia ${VER}</p></div>`;
  $('ms').textContent=stateText();$('ms').className=msg&&!busy?'err':'';
  if($('paste'))$('paste').onclick=async()=>{let t='';try{t=(await navigator.clipboard.readText()).trim()}catch{return toast('Schránka sa nedá prečítať, podrž prst v poli')}if(!t)return toast('Schránka je prázdna, skopíruj kľúč znova');if(!/^pat\w+\.\w+$/.test(t))return toast('V schránke nie je kľúč z Airtable');$('key').value=t;toast('Kľúč je vložený, ťukni Pripojiť')};
  if(on){$('full').onclick=()=>sync({full:true}).then(()=>toast(msg||'Hotovo'));

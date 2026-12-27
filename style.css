@@ -72,3 +72,6 @@ tbody tr{cursor:pointer}tr.we td{background:#1c2522}tr.sel td{background:#2f3d24
 @keyframes blik{50%{background:var(--c);color:#111a08;box-shadow:0 0 16px var(--c)}}
 .t.auto svg{animation:blikI .6s ease-in-out 3}@keyframes blikI{50%{color:#111a08}}
 @media(prefers-reduced-motion:reduce){.t.auto,.t.auto svg{animation:none}.t.auto{box-shadow:0 0 0 3px var(--c)}}
+.seg{grid-template-columns:repeat(4,1fr)}
+#right .seg .plate{font-size:14px}
+.ar.eq{display:inline-block;width:.72em;height:.72em;border-radius:50%;background:#6fb4ff}.gh .eq{width:9px;height:9px;vertical-align:baseline}
