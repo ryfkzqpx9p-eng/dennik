@@ -1,10 +1,10 @@
 'use strict';
-const VER='D-04',KEY='dennik1',TOK='dennik1-kluc';
+const VER='D-05',KEY='dennik1',TOK='dennik1-kluc';
 const API='https://api.airtable.com/v0/appR5DyFuM5yr6TCI/tblmJBPcPnrfOqwvD';
 const F={date:'fldAU8nXzxcXphmKp',kg:'fld5ZImPJkBcTb4Gp',tuk:'fldFE6PTgbUkNpQX8',podk:'fldppXbApgYYGZRJr',visc:'fldefXxTjEHXenAXg',pas:'fldS1XoOlTkJQJbta',drinky:'fld8lDynTiBRKjQ1p',
- abc:'fldvdK0gfQRxdopce',cv:'fldQsgk7hQKPIRBcX',ch:'fld35u3SjEszDMCiV',kava:'fld0XHlaJrxxv1mcl',mask:'fldG0H487Kc1OvHes',esp:'fld755req3ncvPFOf',ua:'fldANg69M44GBvXrb',spanok:'fldr4InRsoAWiIePa'};
+ abc:'fldvdK0gfQRxdopce',cv:'fldQsgk7hQKPIRBcX',ch:'fld35u3SjEszDMCiV',kava:'fld0XHlaJrxxv1mcl',mask:'fldG0H487Kc1OvHes',esp:'fld755req3ncvPFOf',ua:'fldANg69M44GBvXrb',spanok:'fldr4InRsoAWiIePa',kroky:'fldQLiQGJavG3uO68',spanh:'fldtAv42X8F85K65O'};
 const F_ALK='fldgpI83QKFsVZFw9',F_SUM='fldrFY3PVCF4di8iV';
-const NUM={kg:['Hmotnosť',40,200],tuk:['Tuk %',3,70],podk:['Podk. %',3,70],visc:['Viscer.',1,60],pas:['Pás cm',50,200]};
+const NUM={kg:['Hmotnosť',40,200],tuk:['Tuk %',3,70],podk:['Podk. %',3,70],visc:['Viscer.',1,60],pas:['Pás cm',50,200],kroky:['Kroky',0,100000],spanh:['Spánok h',0,24]};
 const H=[["abc","ABC strava","ABC","#ffcf4a","ABC"],["mask","Bez maškrtenia","Mašk","#c79bff","Bez maškrt."],["kava","Bez kávy","Káva","#ff9d78","Bez kávy"],["cv","Cvičenie","Cvič","#6fb4ff","Cvičenie"],["ch","Chôdza","Chôd","#5fe0d0","Chôdza"],["spanok","Spánok 7 h+","Spán","#9aa8ff","Spánok 7 h+"],["ua","UA","UA","#ffd83d","UA"],["esp","ESP","ESP","#ff7a6b","ESP"]];
 const DN=['Ne','Po','Ut','St','Št','Pi','So'],DL=['Nedeľa','Pondelok','Utorok','Streda','Štvrtok','Piatok','Sobota'];
 const MES=['Január','Február','Marec','Apríl','Máj','Jún','Júl','August','September','Október','November','December'];
@@ -12,6 +12,7 @@ const $=i=>document.getElementById(i),pad=n=>String(n).padStart(2,'0');
 const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()),dt=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d,12)};
 const add=(s,n)=>{const d=dt(s);d.setDate(d.getDate()+n);return iso(d)},today=()=>iso(new Date());
 const f=(x,n=1)=>x==null?'':(Math.round(x*10**n+1e-6)/10**n).toFixed(n).replace('.',','),fkg=x=>x==null?'':f(x,2).replace(/0$/,'');
+const tis=n=>String(Math.round(n)).replace(/\B(?=(\d{3})+$)/g,'\u00a0'),AUTO={ch:['kroky',v=>tis(v),'Chôdza'],spanok:['spanh',v=>f(v)+'\u00a0h','Spánok']};
 const wide=()=>matchMedia('(min-width:900px)').matches;
 
 let st=load(),cur=today(),wasToday=cur,view='den',rv='tab',mon=cur.slice(0,7),span=13,busy=false,again=false,msg='',timer=0;
@@ -19,7 +20,7 @@ function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.days&&
 function persist(){try{localStorage.setItem(KEY,JSON.stringify(st));return true}catch{toast('Pamäť je plná, zápis sa neuložil');return false}}
 const token=()=>localStorage.getItem(TOK)||'';
 const day=d=>st.days[d]||{};
-function toast(t){const e=$('toast');e.textContent=t;e.className='on';clearTimeout(toast.t);toast.t=setTimeout(()=>e.className='',2600)}
+function toast(t,ms=2600){const e=$('toast');e.textContent=t;e.className='on';clearTimeout(toast.t);toast.t=setTimeout(()=>e.className='',ms)}
 
 // ---- zapis ----
 function put(d,k,v){const o=st.days[d]||(st.days[d]={});if(v==null||v===false)delete o[k];else o[k]=v;(st.dirty[d]||(st.dirty[d]={}))[k]=1;persist();paint();later()}
@@ -48,7 +49,8 @@ async function pull(full,tok){
  do{const j=await api('?returnFieldsByFieldId=true&pageSize=100'+flt+(off?'&offset='+encodeURIComponent(off):''),{},tok);
   for(const r of j.records){const d=r.fields[F.date];if(/^\d{4}-\d\d-\d\d$/.test(d||''))got[d]={...got[d],...parse(r.fields)}}off=j.offset||''}while(off);
  if(full)for(const d in st.days)if(!got[d])got[d]={};
- for(const d in got){const n=got[d],o=day(d);for(const k in st.dirty[d]||{}){if(o[k]==null)delete n[k];else n[k]=o[k]}if(Object.keys(n).length)st.days[d]=n;else delete st.days[d]}
+ for(const d in got){const n=got[d],o=day(d);for(const k in st.dirty[d]||{}){if(o[k]==null)delete n[k];else n[k]=o[k]}if(!full&&d>=add(today(),-1))for(const h in AUTO){const a=AUTO[h][0];if(n[a]!=null&&n[a]!==o[a]){if(n[h]&&!o[h])((st.auto||(st.auto={}))[d]||(st.auto[d]={}))[h]=1;if(h==='ch'&&n.ch&&!o.ch){(st.dirty[d]||(st.dirty[d]={})).ch=1;later()}if(h==='ch'&&d<today())toast('Včera '+tis(n[a])+' krokov'+(n[h]&&!o[h]?', Chôdza zapnutá':''),5000)}}
+  if(Object.keys(n).length)st.days[d]=n;else delete st.days[d]}
  st.last=start;if(full)st.full=start;persist()}
 async function sync(o={}){
  if(!token())return;if(busy){again=true;return}busy=true;clearTimeout(timer);paint();
@@ -84,7 +86,7 @@ function ago(k,d){const m=add(d,-30);for(let i=0;i<=5;i++)for(const j of i?[-i,i
 function avg7(d){const a=[];for(let i=0;i<7;i++){const v=day(add(d,-i)).kg;if(v!=null)a.push(v)}return a.length?a.reduce((x,y)=>x+y,0)/a.length:null}
 const tap=(e,fn)=>{e.onclick=fn;if(e.tagName==='g')e.onkeydown=x=>{if(x.key==='Enter'||x.key===' '){x.preventDefault();fn()}}};
 function build(){
- $('day').innerHTML=`${card()}<div class="p d"><span>${ic('drink')}Drinky</span><i>${[0,1,2,3].map(n=>`<button class="dk${n?' z':''}" data-a="${n}">${n===3?'3+':n}</button>`).join('')}</i></div><div class="g">${H.map(h=>`<button class="t" style="--c:${h[3]}" data-h="${h[0]}">${ic(h[0])}${h[4]}</button>`).join('')}</div>`;
+ $('day').innerHTML=`${card()}<div class="p d"><span>${ic('drink')}Drinky</span><i>${[0,1,2,3].map(n=>`<button class="dk${n?' z':''}" data-a="${n}">${n===3?'3+':n}</button>`).join('')}</i></div><div class="g">${H.map(h=>`<button class="t" style="--c:${h[3]}" data-h="${h[0]}">${ic(h[0])}<span>${h[4]}</span></button>`).join('')}</div>`;
  const q=(s,fn)=>$('day').querySelectorAll(s).forEach(e=>tap(e,()=>fn(e)));
  q('[data-k]',e=>{const v=day(cur).kg??last('kg',cur);if(v==null)return ask('kg');put(cur,'kg',Math.round((v+ +e.dataset.k)*20)/20)});
  q('[data-n]',e=>ask(e.dataset.n));
@@ -106,15 +108,17 @@ function paint(){const d=day(cur),x=dt(cur),av=avg7(cur),yr=cur.slice(0,4)!==tod
   t.classList.toggle('dim',d[k]==null);t.closest('button').setAttribute('aria-label',NUM[k][0]+' '+(v==null?'bez údaja':f(v))+(df?df<0?', klesá':', stúpa':''))}
  $('avg').textContent=av==null?'':'priemer 7 dní: '+f(av)+' kg';$('sp').innerHTML=spark();
  $('day').querySelectorAll('[data-a]').forEach(b=>{const on=d.drinky=== +b.dataset.a;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
- $('day').querySelectorAll('[data-h]').forEach(b=>{const on=!!d[b.dataset.h];b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
+ $('day').querySelectorAll('[data-h]').forEach(b=>{const on=!!d[b.dataset.h];b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);
+  const h=b.dataset.h,A=AUTO[h];if(!A)return;const v=d[A[0]];b.lastElementChild.innerHTML=v==null?H.find(x=>x[0]===h)[4]:A[2]+'<em>'+A[1](v)+'</em>';
+  if(st.auto?.[cur]?.[h]&&view==='den'||st.auto?.[cur]?.[h]&&wide()){delete st.auto[cur][h];if(!Object.keys(st.auto[cur]).length)delete st.auto[cur];persist();b.classList.add('auto');setTimeout(()=>b.classList.remove('auto'),1900)}});
  $('lamp').className=!token()?'':msg&&!busy?'bad':busy||Object.keys(st.dirty).length?'wait':'good';$('lamp').title=stateText();
  if(wide()&&rv!=='viac')right();else if(rv==='viac'&&$('ms')){$('ms').textContent=stateText()}}
 
 // ---- tabulka, graf, viac ----
 function table(){const t=today(),n=new Date(+mon.slice(0,4),+mon.slice(5),0).getDate(),R=[];
  for(let i=n;i>0;i--){const d=mon+'-'+pad(i);if(d>t)continue;const o=day(d),w=dt(d).getDay();
-  R.push(`<tr data-d="${d}" class="${w%6===0?'we':''}${wide()&&d===cur?' sel':''}"><td>${DN[w]} <b>${i}.</b></td><td><b>${f(o.kg)}</b></td><td class="x">${f(o.tuk)}</td><td class="x">${f(o.podk)}</td><td class="x">${f(o.visc).replace(/,0$/,'')}</td><td class="x">${f(o.pas).replace(/,0$/,'')}</td><td>${o.drinky==null?'':o.drinky===0?'<i style="--c:#7ddc6a">0</i>':o.drinky>=3?'3+':o.drinky}</td>${H.map((h,j)=>`<td class="${j>4?'x':''}">${o[h[0]]?`<i style="--c:${h[3]}">${ic(h[0])}</i>`:''}</td>`).join('')}</tr>`)}
- $('right').innerHTML=`<div class="paper br flat"><table><thead><tr><th>Deň</th><th>kg</th><th class="x">Tuk</th><th class="x">Podk.</th><th class="x">Viscer.</th><th class="x">Pás</th><th>Alk</th>${H.map((h,j)=>`<th class="${j>4?'x':''}">${h[2]}</th>`).join('')}</tr></thead><tbody>${R.join('')}</tbody></table></div>`;
+  R.push(`<tr data-d="${d}" class="${w%6===0?'we':''}${wide()&&d===cur?' sel':''}"><td>${DN[w]} <b>${i}.</b></td><td><b>${f(o.kg)}</b></td><td class="x">${f(o.tuk)}</td><td class="x">${f(o.podk)}</td><td class="x">${f(o.visc).replace(/,0$/,'')}</td><td class="x">${f(o.pas).replace(/,0$/,'')}</td><td class="x">${o.kroky==null?'':tis(o.kroky)}</td><td class="x">${o.spanh==null?'':f(o.spanh)}</td><td>${o.drinky==null?'':o.drinky===0?'<i style="--c:#7ddc6a">0</i>':o.drinky>=3?'3+':o.drinky}</td>${H.map((h,j)=>`<td class="${j>4?'x':''}">${o[h[0]]?`<i style="--c:${h[3]}">${ic(h[0])}</i>`:''}</td>`).join('')}</tr>`)}
+ $('right').innerHTML=`<div class="paper br flat"><table><thead><tr><th>Deň</th><th>kg</th><th class="x">Tuk</th><th class="x">Podk.</th><th class="x">Viscer.</th><th class="x">Pás</th><th class="x">Kroky</th><th class="x">Spánok</th><th>Alk</th>${H.map((h,j)=>`<th class="${j>4?'x':''}">${h[2]}</th>`).join('')}</tr></thead><tbody>${R.join('')}</tbody></table></div>`;
  $('right').querySelectorAll('tr[data-d]').forEach(r=>r.onclick=()=>{cur=r.dataset.d;if(!wide())view='den';draw()})}
 const G=[['kg','Hmotnosť','kg','#c3ee6b',2],['tuk','Telesný tuk','%','#ffb366',1],['visc','Viscerálny tuk','','#c79bff',1],['pas','Pás','cm','#6fb4ff',1]];
 let gOn={kg:1,tuk:1,visc:1,pas:1};try{const s=JSON.parse(localStorage.getItem('dennik1-graf'));if(s&&G.some(x=>s[x[0]]))gOn=s}catch{}
@@ -139,7 +143,7 @@ function graph(){const t=today(),mo=add(t,-((dt(t).getDay()+6)%7)),R=$('right');
  R.querySelectorAll('[data-g]').forEach(e=>e.onclick=()=>{const k=e.dataset.g;if(gOn[k]&&on.length===1)return;gOn[k]=gOn[k]?0:1;try{localStorage.setItem('dennik1-graf',JSON.stringify(gOn))}catch{}graph()})}
 function more(){const on=!!token();
  $('right').innerHTML=`<div class="paper br"><h2>Airtable</h2><p id="ms"></p>${on?'<button class="plate big" id="full">Načítať všetko znova</button><button class="plate big" id="out">Odpojiť zariadenie</button>':'<p>Vlož prístupový kľúč. Uloží sa len v tomto zariadení.</p><input class="inp" id="key" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Prístupový kľúč"><button class="plate big" id="paste">Vložiť zo schránky</button><button class="plate big" id="conn">Pripojiť</button>'}</div>
- <div class="paper br"><h2>Záloha</h2><p>Zapísaných dní: ${Object.keys(st.days).length}</p><button class="plate big" id="save">Uložiť zálohu</button><button class="plate big" id="imp" ${on&&st.full?'':'disabled'}>Načítať zo súboru</button><p class="sub">${on&&st.full?'Doplní len prázdne miesta, nič neprepíše.':'Súbor sa dá načítať až po pripojení.'}</p><input type="file" id="file" accept=".json,application/json" hidden></div><div class="paper br"><p>Šípka ukazuje zmenu oproti hodnote spred 30 dní. Krivka pod váhou je posledných 30 dní.</p><p class="sub">Denník, verzia ${VER}</p></div>`;
+ <div class="paper br"><h2>Záloha</h2><p>Zapísaných dní: ${Object.keys(st.days).length}</p><button class="plate big" id="save">Uložiť zálohu</button><button class="plate big" id="imp" ${on&&st.full?'':'disabled'}>Načítať zo súboru</button><p class="sub">${on&&st.full?'Doplní len prázdne miesta, nič neprepíše.':'Súbor sa dá načítať až po pripojení.'}</p><input type="file" id="file" accept=".json,application/json" hidden></div><div class="paper br"><p>Šípka ukazuje zmenu oproti hodnote spred 30 dní. Krivka pod váhou je posledných 30 dní.</p><p>Spánok a kroky posiela ranná skratka. Spánok sa zapne od 7 hodín, Chôdza od 8 000 krokov, vždy za včerajšok.</p><p class="sub">Denník, verzia ${VER}</p></div>`;
  $('ms').textContent=stateText();$('ms').className=msg&&!busy?'err':'';
  if($('paste'))$('paste').onclick=async()=>{let t='';try{t=(await navigator.clipboard.readText()).trim()}catch{return toast('Schránka sa nedá prečítať, podrž prst v poli')}if(!t)return toast('Schránka je prázdna, skopíruj kľúč znova');if(!/^pat\w+\.\w+$/.test(t))return toast('V schránke nie je kľúč z Airtable');$('key').value=t;toast('Kľúč je vložený, ťukni Pripojiť')};
  if(on){$('full').onclick=()=>sync({full:true}).then(()=>toast(msg||'Hotovo'));

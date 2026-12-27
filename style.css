@@ -67,3 +67,8 @@ tbody tr{cursor:pointer}tr.we td{background:#1c2522}tr.sel td{background:#2f3d24
 .kgb{white-space:nowrap}
 @media(max-height:605px) and (max-width:899px){.t{height:72px}.t:nth-child(n+7){height:48px}}
 @media(min-height:700px) and (max-width:899px){.t{height:106px}.t:nth-child(n+7){height:62px}.t svg{width:44px;height:44px}}
+.t em{font-style:normal;font-weight:700;margin-left:4px;font-variant-numeric:tabular-nums}
+.t.auto{animation:blik .6s ease-in-out 3}
+@keyframes blik{50%{background:var(--c);color:#111a08;box-shadow:0 0 16px var(--c)}}
+.t.auto svg{animation:blikI .6s ease-in-out 3}@keyframes blikI{50%{color:#111a08}}
+@media(prefers-reduced-motion:reduce){.t.auto,.t.auto svg{animation:none}.t.auto{box-shadow:0 0 0 3px var(--c)}}
