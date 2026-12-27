@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="sk"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://api.airtable.com; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer"><meta name="robots" content="noindex">
+<meta name="theme-color" content="#123D2E">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Denník"><meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>Denník</title>
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="style.css"></head><body>
+<div id="app" data-view="den">
+ <section id="pDay"><header><button id="prev" aria-label="Predošlý deň">‹</button><button id="title" aria-label="Prejsť na dnešok"></button><button id="next" aria-label="Ďalší deň">›</button></header><main id="day"></main></section>
+ <section id="pR"><header><button id="mPrev" aria-label="Predošlý mesiac">‹</button><b id="rTitle"></b><button id="mNext" aria-label="Ďalší mesiac">›</button></header><main id="right"></main></section>
+ <nav><button data-v="den">Deň</button><button data-v="tab">Tabuľka</button><button data-v="graf">Graf</button><button data-v="viac">Viac</button></nav>
+</div>
+<div id="toast" role="status"></div>
+<script src="app.js"></script>
+</body></html>
