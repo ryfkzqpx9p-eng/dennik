@@ -1,5 +1,5 @@
 'use strict';
-const VER='D-06',KEY='dennik1',TOK='dennik1-kluc';
+const VER='D-07',KEY='dennik1',TOK='dennik1-kluc';
 const API='https://api.airtable.com/v0/appR5DyFuM5yr6TCI/tblmJBPcPnrfOqwvD';
 const F={date:'fldAU8nXzxcXphmKp',kg:'fld5ZImPJkBcTb4Gp',tuk:'fldFE6PTgbUkNpQX8',podk:'fldppXbApgYYGZRJr',visc:'fldefXxTjEHXenAXg',pas:'fldS1XoOlTkJQJbta',drinky:'fld8lDynTiBRKjQ1p',
  abc:'fldvdK0gfQRxdopce',cv:'fldQsgk7hQKPIRBcX',ch:'fld35u3SjEszDMCiV',kava:'fld0XHlaJrxxv1mcl',mask:'fldG0H487Kc1OvHes',esp:'fld755req3ncvPFOf',ua:'fldANg69M44GBvXrb',spanok:'fldr4InRsoAWiIePa',kroky:'fldQLiQGJavG3uO68',spanh:'fldtAv42X8F85K65O'};
@@ -57,7 +57,7 @@ async function sync(o={}){
  try{await push();if(o.full||!st.full)await pull(true);else if(o.pull)await pull(false);msg=''}catch(e){msg=e.message}
  busy=false;draw();if(again){again=false;later()}}
 function wake(){const t=today();if(t!==wasToday){if(cur===wasToday)cur=t;if(mon===wasToday.slice(0,7))mon=t.slice(0,7);wasToday=t}
- draw();if(Date.now()-st.last>180000||Object.keys(st.dirty).length)sync({pull:Date.now()-st.last>180000})}
+ draw();const p=Date.now()-st.last>15000;if(p||Object.keys(st.dirty).length)sync({pull:p})}
 
 // ---- kresba ----
 const slash='<path d="M4 20.5 20 3.5" stroke="var(--no)" stroke-width="2.6"/>';
