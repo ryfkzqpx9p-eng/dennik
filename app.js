@@ -1,11 +1,12 @@
 'use strict';
-const VER='D-11',KEY='dennik1',TOK='dennik1-kluc';
+const VER='D-12',KEY='dennik1',TOK='dennik1-kluc';
 const API='https://api.airtable.com/v0/appR5DyFuM5yr6TCI/tblmJBPcPnrfOqwvD';
 const F={date:'fldAU8nXzxcXphmKp',kg:'fld5ZImPJkBcTb4Gp',tuk:'fldFE6PTgbUkNpQX8',podk:'fldppXbApgYYGZRJr',visc:'fldefXxTjEHXenAXg',pas:'fldS1XoOlTkJQJbta',drinky:'fld8lDynTiBRKjQ1p',
- abc:'fldvdK0gfQRxdopce',cv:'fldQsgk7hQKPIRBcX',ch:'fld35u3SjEszDMCiV',kava:'fld0XHlaJrxxv1mcl',mask:'fldG0H487Kc1OvHes',esp:'fld755req3ncvPFOf',ua:'fldANg69M44GBvXrb',spanok:'fldr4InRsoAWiIePa',kroky:'fldQLiQGJavG3uO68',spanh:'fldtAv42X8F85K65O'};
+ abc:'fldvdK0gfQRxdopce',cv:'fldQsgk7hQKPIRBcX',ch:'fld35u3SjEszDMCiV',kava:'fld0XHlaJrxxv1mcl',mask:'fldG0H487Kc1OvHes',esp:'fld755req3ncvPFOf',ua:'fldANg69M44GBvXrb',spanok:'fldr4InRsoAWiIePa',kroky:'fldQLiQGJavG3uO68',spanh:'fldtAv42X8F85K65O',liek:'fldBr0uq0zM2zPxk7'};
 const F_ALK='fldgpI83QKFsVZFw9',F_SUM='fldrFY3PVCF4di8iV';
 const NUM={kg:['Hmotnosť',40,200],tuk:['Tuk %',3,70],podk:['Podk. %',3,70],visc:['Viscerálny',1,60],pas:['Pás cm',50,200],kroky:['Kroky',0,100000],spanh:['Spánok h',0,24]};
-const H=[["abc","ABC strava","ABC","#ffcf4a","ABC"],["mask","Bez maškrtenia","Mašk","#c79bff","Bez maškrt."],["kava","Bez kávy","Káva","#ff9d78","Bez kávy"],["cv","Cvičenie","Cvič","#6fb4ff","Cvičenie"],["ch","Chôdza","Chôd","#5fe0d0","Chôdza"],["spanok","Spánok 7 h+","Spán","#9aa8ff","Spánok 7 h+"],["ua","UA","UA","#ffd83d","UA"],["esp","ESP","ESP","#ff7a6b","ESP"]];
+const ne=(t,l)=>`<del aria-label="${l||{Sacharidy:"Bez sacharidov",Drinky:"Bez drinkov",Káva:"Bez kávy"}[t]}">${t}</del>`;
+const H=[["abc","ABC strava","ABC","#ffcf4a","ABC"],["mask",ne("Sacharidy"),ne("Sach","Bez sacharidov"),"#c79bff",ne("Sacharidy")],["kava",ne("Káva"),ne("Káva"),"#ff9d78",ne("Káva")],["cv","Cvičenie","Cvič","#6fb4ff","Cvičenie"],["ch","Chôdza","Chôd","#5fe0d0","Chôdza"],["spanok","Spánok 7 h+","Spán","#9aa8ff","Spánok 7 h+"],["ua","UA","UA","#ffd83d","UA"],["esp","ESP","ESP","#ff7a6b","ESP"],["liek","Na spanie","Liek","#b9c7dc","Na spanie"]];
 const DN=['Ne','Po','Ut','St','Št','Pi','So'],DL=['Nedeľa','Pondelok','Utorok','Streda','Štvrtok','Piatok','Sobota'];
 const MES=['Január','Február','Marec','Apríl','Máj','Jún','Júl','August','September','Október','November','December'];
 const $=i=>document.getElementById(i),pad=n=>String(n).padStart(2,'0');
@@ -23,7 +24,8 @@ const day=d=>st.days[d]||{};
 function toast(t,ms=2600){const e=$('toast');e.textContent=t;e.className='on';clearTimeout(toast.t);toast.t=setTimeout(()=>e.className='',ms)}
 
 // ---- zapis ----
-function put(d,k,v){const o=st.days[d]||(st.days[d]={});if(v==null||v===false)delete o[k];else o[k]=v;(st.dirty[d]||(st.dirty[d]={}))[k]=1;persist();paint();later()}
+function put(d,k,v){const o=st.days[d]||(st.days[d]={});if(v==null||v===false)delete o[k];else o[k]=v;(st.dirty[d]||(st.dirty[d]={}))[k]=1;persist();paint();if((k==='liek'||k==='drinky')&&v&&mix(o))toast('Pozor: lieky na spanie a alkohol sa môžu navzájom zosilniť. Over si to u lekárnika.',8000);later()}
+const mix=o=>!!o.liek&&o.drinky>0;
 function later(){clearTimeout(timer);if(token())timer=setTimeout(()=>sync(),5000)}
 function fields(d,keys){const o=day(d),r={[F.date]:d};for(const k of keys)r[F[k]]=k in NUM||k==='drinky'?(o[k]??null):!!o[k];
  if(keys.includes('drinky'))r[F_ALK]=o.drinky===0;
@@ -69,6 +71,8 @@ ch:'<circle cx="13" cy="4" r="1.800"/><path d="M12.500 8 11 14l3.300 2.700L15.30
 spanok:'<path d="M19.500 14.700A8.300 8.300 0 1 1 10 4a6.700 6.700 0 0 0 9.500 10.700Z"/><path d="M14.500 4h4l-4 4.800h4"/>',
 ua:'<g stroke="none"><path d="M3 5h18v7H3Z" fill="#2f7fe0"/><path d="M3 12h18v7H3Z" fill="#ffd83d"/></g><rect x="3" y="5" width="18" height="14" stroke="none"/>',
 esp:'<g stroke="none"><path d="M3 5h18v14H3Z" fill="#d3352f"/><path d="M3 8.500h18v7H3Z" fill="#ffc83d"/></g><rect x="3" y="5" width="18" height="14" stroke="none"/>',
+liek:'<g transform="rotate(-45 12 12)"><rect x="3" y="8" width="18" height="8" rx="4"/><path d="M12 8v8"/></g>',
+nodrink:'<path d="M7 3.500h10l-.6 5.300a4.400 4.400 0 0 1-8.800 0ZM12 13.200v6.800M8.500 20.500h7M7.500 8h9"/>'+slash,
 drink:'<path d="M7 3.500h10l-.6 5.300a4.400 4.400 0 0 1-8.800 0ZM12 13.200v6.800M8.500 20.500h7M7.500 8h9"/>'};
 const ic=k=>`<svg class="ic" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">${I[k]}</svg>`;
 const EQ='<span class="ar eq"></span>'; // modry bod = bez zmeny
@@ -109,7 +113,7 @@ function paint(){const d=day(cur),x=dt(cur),av=avg7(cur),yr=cur.slice(0,4)!==tod
   t.classList.toggle('dim',d[k]==null);t.closest('button').setAttribute('aria-label',NUM[k][0]+' '+(v==null?'bez údaja':f(v))+(df?df<0?', klesá':', stúpa':v!=null&&o!=null?', bez zmeny':''))}
  $('avg').textContent=av==null?'':'priemer 7 dní: '+f(av)+' kg';$('sp').innerHTML=spark();
  $('day').querySelectorAll('[data-a]').forEach(b=>{const on=d.drinky=== +b.dataset.a;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
- $('day').querySelectorAll('[data-h]').forEach(b=>{const on=!!d[b.dataset.h];b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);
+ $('day').querySelectorAll('[data-h]').forEach(b=>{const on=!!d[b.dataset.h];b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);if(b.dataset.h==='liek'){const m=mix(d);b.classList.toggle('mix',m);b.lastElementChild.textContent=m?'+ alkohol':'Na spanie';b.setAttribute('aria-label','Liek na spanie'+(m?', pozor, v ten istý deň aj alkohol':''))}
   const h=b.dataset.h,A=AUTO[h];if(!A)return;const v=d[A[0]];b.lastElementChild.innerHTML=v==null?H.find(x=>x[0]===h)[4]:A[2]+'<em>'+A[1](v)+'</em>';
   if(st.auto?.[cur]?.[h]&&view==='den'||st.auto?.[cur]?.[h]&&wide()){delete st.auto[cur][h];if(!Object.keys(st.auto[cur]).length)delete st.auto[cur];persist();b.classList.add('auto');setTimeout(()=>b.classList.remove('auto'),1900)}});
  $('lamp').className=!token()?'':msg&&!busy?'bad':busy||Object.keys(st.dirty).length?'wait':'good';$('lamp').title=stateText();
@@ -119,20 +123,20 @@ function paint(){const d=day(cur),x=dt(cur),av=avg7(cur),yr=cur.slice(0,4)!==tod
 function table(){const t=today(),n=new Date(+mon.slice(0,4),+mon.slice(5),0).getDate(),R=[];
  for(let i=n;i>0;i--){const d=mon+'-'+pad(i);if(d>t)continue;const o=day(d),w=dt(d).getDay();
   R.push(`<tr data-d="${d}" class="${w%6===0?'we':''}${wide()&&d===cur?' sel':''}"><td>${DN[w]} <b>${i}.</b></td><td><b>${f(o.kg)}</b></td><td class="x">${f(o.tuk)}</td><td class="x">${f(o.visc).replace(/,0$/,'')}</td><td class="x">${f(o.pas).replace(/,0$/,'')}</td><td class="x">${o.kroky==null?'':tis(o.kroky)}</td><td class="x">${o.spanh==null?'':f(o.spanh)}</td><td>${o.drinky==null?'':o.drinky===0?'<i style="--c:#7ddc6a">0</i>':o.drinky>=3?'3+':o.drinky}</td>${H.map((h,j)=>`<td class="${j>4?'x':''}">${o[h[0]]?`<i style="--c:${h[3]}">${ic(h[0])}</i>`:''}</td>`).join('')}</tr>`)}
- $('right').innerHTML=`<div class="paper br flat"><table><thead><tr><th>Deň</th><th>kg</th><th class="x">Tuk</th><th class="x">Viscer.</th><th class="x">Pás</th><th class="x">Kroky</th><th class="x">Spánok</th><th>Alk</th>${H.map((h,j)=>`<th class="${j>4?'x':''}">${h[2]}</th>`).join('')}</tr></thead><tbody>${R.join('')}</tbody></table></div>`;
+ $('right').innerHTML=`<div class="paper br flat"><table><thead><tr><th>Deň</th><th>kg</th><th class="x">Tuk</th><th class="x">Viscer.</th><th class="x">Pás</th><th class="x">Kroky</th><th class="x">Spánok</th><th>Drink</th>${H.map((h,j)=>`<th class="${j>4?'x':''}">${h[2]}</th>`).join('')}</tr></thead><tbody>${R.join('')}</tbody></table></div>`;
  $('right').querySelectorAll('tr[data-d]').forEach(r=>r.onclick=()=>{cur=r.dataset.d;if(!wide())view='den';draw()})}
 const G=[['kg','Hmotnosť','kg','#c3ee6b',2],['tuk','Telesný tuk','%','#ffb366',1],['visc','Viscerálny tuk','','#c79bff',1],['pas','Pás','cm','#6fb4ff',1]];
 let gOn={kg:1,tuk:1,visc:1,pas:1};try{const s=JSON.parse(localStorage.getItem('dennik1-graf'));if(s&&G.some(x=>s[x[0]]))gOn=s}catch{}
 let tipOff=()=>{};
 let gm='h',gx='';
-const HN=[['alk','Bez alkoholu','#7ddc6a','drink'],...H.map(h=>[h[0],{abc:'Strava ABC',spanok:'Spánok 7 h+'}[h[0]]||h[1],h[3],h[0]])];
+const HN=[['alk',ne('Drinky'),'#7ddc6a','nodrink'],...H.filter(h=>h[0]!=='liek').map(h=>[h[0],{abc:'Strava ABC',spanok:'Spánok 7 h+'}[h[0]]||h[1],h[3],h[0]])];
 const RU=['abc','mask','kava','cv','ua','esp'];
 // zaciatok denneho zapisovania: prvy den s navykom, ktory v starsich zaznamoch nebol
 const od0=()=>{let b='';for(const d in st.days)if((!b||d<b)&&['abc','mask','kava','ua','esp'].some(k=>st.days[d][k]))b=d;return b};
 // hranice zapisu: B.z denne zapisovanie, B.a az B.b starsia tabulka (len alk a cv, neoznaceny den = nesplnene), B.ch a B.spanok prve meranie
 let B={};
-function hran(){const z=od0();B={z};for(const d of Object.keys(st.days).sort()){const o=st.days[d];if(o.drinky!=null&&(!z||d<z)){if(!B.a)B.a=d;B.b=d}for(const k in AUTO)if(!B[k]&&(o[k]||o[AUTO[k][0]]!=null))B[k]=d}}
-const zac=k=>AUTO[k]?B[k]:(k==='alk'||k==='cv')&&B.a||B.z;
+function hran(){const z=od0();B={z};for(const d of Object.keys(st.days).sort()){const o=st.days[d];if(o.liek&&!B.liek)B.liek=d;if(o.drinky!=null&&(!z||d<z)){if(!B.a)B.a=d;B.b=d}for(const k in AUTO)if(!B[k]&&(o[k]||o[AUTO[k][0]]!=null))B[k]=d}}
+const zac=k=>k==='liek'?B.liek:AUTO[k]?B[k]:(k==='alk'||k==='cv')&&B.a||B.z;
 // true splnene, false nesplnene, null nevieme (nezadane alebo dnesok este bezi)
 function stav(k,d){const o=day(d),z=zac(k);if(!z||d<z)return null;const h=B.a&&d>=B.a&&d<=B.b;if(k==='alk')return o.drinky==null?(h?false:null):o.drinky===0;if(o[k])return true;if(d===today())return null;
  if(AUTO[k])return o[AUTO[k][0]]==null?null:false;if(k==='cv'&&h)return false;return o.drinky!=null||RU.some(x=>o[x])?false:null}
@@ -143,12 +147,16 @@ function pasik(k,a,N){const w=N>30?7:1;let h='';for(let i=0;i<N;i+=w){const[y,n]
 const dni=n=>n+(n===1?' deň':n>1&&n<5?' dni':' dní');
 const SEG=()=>`<div class="seg">${[[7,'Týždeň'],[30,'Mesiac'],[13,'3 mes.'],[26,'6 mes.']].map(([n,l])=>`<button data-s="${n}" class="plate${n===span?' on':''}">${l}</button>`).join('')}</div>`;
 function prep(){$('rTitle').innerHTML=`<span class="gm">${[['h','Hodnoty'],['n','Návyky']].map(([k,l])=>`<button data-m="${k}" aria-pressed="${gm===k}" class="${gm===k?'on':''}">${l}</button>`).join('')}</span>`;$('rTitle').querySelectorAll('[data-m]').forEach(e=>e.onclick=()=>{gm=e.dataset.m;graph()})}
+function noci(a,b){const S=[[],[]];for(let d=a;d<=b;d=add(d,1)){const v=stav('liek',d),h=day(add(d,1)).spanh;if(v!=null&&h!=null)S[v?0:1].push(h)}return S}
+function liekRow(a,t,N){const[y,m]=pocet('liek',a,t),[s,b]=noci(a,t),pr=x=>f(x.reduce((p,q)=>p+q,0)/x.length)+' h',on=gx==='liek';
+ const tx=!m?'Zatiaľ bez údajov':s.length<10||b.length<10?`Na porovnanie málo nocí: s liekom ${s.length}, bez ${b.length}`:`Spánok s liekom ${pr(s)}, bez lieku ${pr(b)}`;
+ return`<button class="hr lk" data-x="liek" style="--c:#b9c7dc" aria-expanded="${on}">${ic('liek')}<span class="hb"><span class="hl"><b>Na spanie</b><span></span><strong>${m?y+' z '+m+' nocí':'–'}</strong></span>${on?`<small>${tx}</small>`:`<i>${pasik('liek',a,N)}</i>`}</span></button>`}
 function habits(){const R=$('right'),t=today(),N=span===7||span===30?span:span*7,a=add(t,1-N),pa=add(a,-N);hran();
  const row=([k,n,c,i])=>{const z=zac(k),[y,m]=pocet(k,a,t),p=m?Math.round(y/m*100):0;let ar='';
   if(z&&z<=pa&&m){const[q,w]=pocet(k,pa,add(a,-1));if(w){const x=p-Math.round(q/w*100);ar=x?`<em class="${x>0?'hu':'hd'}">${x>0?'▲':'▼'} ${Math.abs(x)}</em>`:EQ}}
   const[c1,mx]=gx===k?seria(k,a):[0,0];
   return`<button class="hr" data-x="${k}" style="--c:${c}" aria-expanded="${gx===k}">${ic(i)}<span class="hb"><span class="hl"><b>${n}</b><span>${m?y+' z '+m:''}</span><strong>${m?p+' %':'–'}</strong><span class="ha">${ar}</span></span>${gx===k?`<small>${m?'Séria teraz '+c1+', rekord v období '+dni(mx):'Zatiaľ bez údajov'}</small>`:`<i>${pasik(k,a,N)}</i>`}</span></button>`};
- R.innerHTML=SEG()+`<div class="paper br hp">${HN.map(row).join('')}<p class="sub">${N>30?'Stĺpec = týždeň, výška = splnené dni':'Plné = splnené, čiarka = bez zápisu'}<br>▲▼ zmena oproti predošlému obdobiu</p></div>`;
+ R.innerHTML=SEG()+`<div class="paper br hp">${HN.map(row).join('')}${liekRow(a,t,N)}<p class="sub">${N>30?'Stĺpec = týždeň, výška = splnené dni':'Plné = splnené, čiarka = bez zápisu'}<br>▲▼ zmena oproti predošlému obdobiu</p></div>`;
  R.querySelectorAll('[data-s]').forEach(e=>e.onclick=()=>{span=+e.dataset.s;graph()});
  R.querySelectorAll('[data-x]').forEach(e=>e.onclick=()=>{gx=gx===e.dataset.x?'':e.dataset.x;graph()})}
 function graph(){prep();if(gm==='n')return habits();const S=[],t=today(),mo=add(t,-((dt(t).getDay()+6)%7)),R=$('right');

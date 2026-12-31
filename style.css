@@ -86,3 +86,7 @@ tbody tr{cursor:pointer}tr.we td{background:#1c2522}tr.sel td{background:#2f3d24
 @media(min-width:900px){.hr{height:54px}.hl{font-size:16px;grid-template-columns:minmax(0,1fr) 90px 64px 56px;gap:12px}.hl span{font-size:15px}.hr i{height:7px}.hr small{font-size:14px;line-height:7px;height:7px}}
 .hr i{display:flex;gap:2px;height:9px;background:none;border-radius:0;align-items:stretch}.hr s{flex:1;border-radius:2px;text-decoration:none;background:linear-gradient(to top,var(--c) var(--v),color-mix(in srgb,var(--c) 22%,transparent) var(--v))}.hr s.n{background:var(--c2);height:2px;align-self:end}
 .hr small{line-height:9px;height:9px;white-space:nowrap}.hb{gap:4px}.hl{grid-template-columns:minmax(0,1fr) 54px 46px 31px}@media(min-width:900px){.hl{grid-template-columns:minmax(0,1fr) 90px 64px 56px}.hr i{height:16px;gap:3px}.hr{height:56px}.hr small{line-height:16px;height:16px}}
+del{text-decoration:line-through;text-decoration-color:var(--no);text-decoration-thickness:1.5px}
+.t:nth-child(n+7){grid-column:span 2;gap:6px;font-size:13px}.t:nth-child(n+7) svg{width:24px;height:24px}
+.t.mix{--c:var(--no)!important}.hr.lk .hl{grid-template-columns:auto 1fr auto}.hr.lk strong{font-weight:600}
+@media(max-width:899px){.hr{height:40px}}@media(min-width:900px){.hr{height:51px}}
