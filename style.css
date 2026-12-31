@@ -75,3 +75,6 @@ tbody tr{cursor:pointer}tr.we td{background:#1c2522}tr.sel td{background:#2f3d24
 .seg{grid-template-columns:repeat(4,1fr)}
 #right .seg .plate{font-size:14px}
 .ar.eq{display:inline-block;width:.72em;height:.72em;border-radius:50%;background:#6fb4ff}.gh .eq{width:9px;height:9px;vertical-align:baseline}
+.gp{position:relative;touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.mk{pointer-events:none}.mk line{stroke:var(--tx);stroke-opacity:.55;stroke-width:1.2}.mk circle{stroke:var(--c1);stroke-width:2}
+.tip{position:absolute;top:32px;z-index:2;pointer-events:none;background:#2b3733;border:1px solid #46554f;border-radius:12px;padding:8px 11px;display:grid;gap:3px;font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap;box-shadow:0 6px 18px #0009}.tip[hidden]{display:none}.tip.l{left:8px}.tip.r{right:8px}@media(min-width:900px){.tip.r{right:auto}}
+.tip small{color:var(--mu);font-size:12px}.tip span{display:flex;align-items:center;gap:7px;font-weight:600}.tip i{width:9px;height:9px;border-radius:50%;background:var(--c)}
