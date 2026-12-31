@@ -1,5 +1,5 @@
 'use strict';
-const VER='D-10',KEY='dennik1',TOK='dennik1-kluc';
+const VER='D-11',KEY='dennik1',TOK='dennik1-kluc';
 const API='https://api.airtable.com/v0/appR5DyFuM5yr6TCI/tblmJBPcPnrfOqwvD';
 const F={date:'fldAU8nXzxcXphmKp',kg:'fld5ZImPJkBcTb4Gp',tuk:'fldFE6PTgbUkNpQX8',podk:'fldppXbApgYYGZRJr',visc:'fldefXxTjEHXenAXg',pas:'fldS1XoOlTkJQJbta',drinky:'fld8lDynTiBRKjQ1p',
  abc:'fldvdK0gfQRxdopce',cv:'fldQsgk7hQKPIRBcX',ch:'fld35u3SjEszDMCiV',kava:'fld0XHlaJrxxv1mcl',mask:'fldG0H487Kc1OvHes',esp:'fld755req3ncvPFOf',ua:'fldANg69M44GBvXrb',spanok:'fldr4InRsoAWiIePa',kroky:'fldQLiQGJavG3uO68',spanh:'fldtAv42X8F85K65O'};
@@ -129,21 +129,26 @@ const HN=[['alk','Bez alkoholu','#7ddc6a','drink'],...H.map(h=>[h[0],{abc:'Strav
 const RU=['abc','mask','kava','cv','ua','esp'];
 // zaciatok denneho zapisovania: prvy den s navykom, ktory v starsich zaznamoch nebol
 const od0=()=>{let b='';for(const d in st.days)if((!b||d<b)&&['abc','mask','kava','ua','esp'].some(k=>st.days[d][k]))b=d;return b};
+// hranice zapisu: B.z denne zapisovanie, B.a az B.b starsia tabulka (len alk a cv, neoznaceny den = nesplnene), B.ch a B.spanok prve meranie
+let B={};
+function hran(){const z=od0();B={z};for(const d of Object.keys(st.days).sort()){const o=st.days[d];if(o.drinky!=null&&(!z||d<z)){if(!B.a)B.a=d;B.b=d}for(const k in AUTO)if(!B[k]&&(o[k]||o[AUTO[k][0]]!=null))B[k]=d}}
+const zac=k=>AUTO[k]?B[k]:(k==='alk'||k==='cv')&&B.a||B.z;
 // true splnene, false nesplnene, null nevieme (nezadane alebo dnesok este bezi)
-function stav(k,d){const o=day(d);if(k==='alk')return o.drinky==null?null:o.drinky===0;if(o[k])return true;if(d===today())return null;
- if(AUTO[k])return o[AUTO[k][0]]==null?null:false;return o.drinky!=null||RU.some(x=>o[x])?false:null}
+function stav(k,d){const o=day(d),z=zac(k);if(!z||d<z)return null;const h=B.a&&d>=B.a&&d<=B.b;if(k==='alk')return o.drinky==null?(h?false:null):o.drinky===0;if(o[k])return true;if(d===today())return null;
+ if(AUTO[k])return o[AUTO[k][0]]==null?null:false;if(k==='cv'&&h)return false;return o.drinky!=null||RU.some(x=>o[x])?false:null}
 function pocet(k,a,b){let y=0,n=0;for(let d=a;d<=b;d=add(d,1)){const v=stav(k,d);if(v!=null){n++;if(v)y++}}return[y,n]}
-function seria(k,a){let c=0,m=0;for(let d=a;d<=today();d=add(d,1)){const v=stav(k,d);if(v===false)c=0;else if(v){c++;m=Math.max(m,c)}}return[c,m]}
+// [seria teraz, najdlhsia seria dosiahnuta v obdobi od a]
+function seria(k,a){let c=0,m=0;for(let d=zac(k)||a;d<=today();d=add(d,1)){const v=stav(k,d);if(v===false)c=0;else if(v)c++;if(d>=a&&v)m=Math.max(m,c)}return[c,m]}
+function pasik(k,a,N){const w=N>30?7:1;let h='';for(let i=0;i<N;i+=w){const[y,n]=pocet(k,add(a,i),add(a,i+w-1));h+=n?`<s style="--v:${Math.round(y/n*100)}%"></s>`:'<s class="n"></s>'}return h}
 const dni=n=>n+(n===1?' deň':n>1&&n<5?' dni':' dní');
 const SEG=()=>`<div class="seg">${[[7,'Týždeň'],[30,'Mesiac'],[13,'3 mes.'],[26,'6 mes.']].map(([n,l])=>`<button data-s="${n}" class="plate${n===span?' on':''}">${l}</button>`).join('')}</div>`;
 function prep(){$('rTitle').innerHTML=`<span class="gm">${[['h','Hodnoty'],['n','Návyky']].map(([k,l])=>`<button data-m="${k}" aria-pressed="${gm===k}" class="${gm===k?'on':''}">${l}</button>`).join('')}</span>`;$('rTitle').querySelectorAll('[data-m]').forEach(e=>e.onclick=()=>{gm=e.dataset.m;graph()})}
-function habits(){const R=$('right'),t=today(),N=span===7||span===30?span:span*7,a=add(t,1-N),z=od0(),A=z&&z>a?z:a,pa=add(a,-N);
- const row=([k,n,c,i])=>{const[y,m]=z?pocet(k,A,t):[0,0],p=m?Math.round(y/m*100):0;let ar='';
+function habits(){const R=$('right'),t=today(),N=span===7||span===30?span:span*7,a=add(t,1-N),pa=add(a,-N);hran();
+ const row=([k,n,c,i])=>{const z=zac(k),[y,m]=pocet(k,a,t),p=m?Math.round(y/m*100):0;let ar='';
   if(z&&z<=pa&&m){const[q,w]=pocet(k,pa,add(a,-1));if(w){const x=p-Math.round(q/w*100);ar=x?`<em class="${x>0?'hu':'hd'}">${x>0?'▲':'▼'} ${Math.abs(x)}</em>`:EQ}}
-  const[c1,mx]=gx===k?seria(k,z||t):[0,0];
-  return`<button class="hr" data-x="${k}" style="--c:${c}" aria-expanded="${gx===k}">${ic(i)}<span class="hb"><span class="hl"><b>${n}</b><span>${m?y+' z '+m:''}</span><strong>${m?p+' %':'–'}</strong><span class="ha">${ar}</span></span>${gx===k?`<small>${m?'Teraz '+dni(c1)+' po sebe, najviac '+dni(mx):'Zatiaľ bez údajov'}</small>`:`<i><u style="width:${p}%"></u></i>`}</span></button>`};
- const zd=z&&dt(A);
- R.innerHTML=SEG()+`<div class="paper br hp">${HN.map(row).join('')}<p class="sub">${z?'Len dni so zápisom, od '+zd.getDate()+'. '+(zd.getMonth()+1)+'.<br>▲▼ zmena oproti predošlému obdobiu':'Začni zapisovať návyky a uvidíš ich tu.'}</p></div>`;
+  const[c1,mx]=gx===k?seria(k,a):[0,0];
+  return`<button class="hr" data-x="${k}" style="--c:${c}" aria-expanded="${gx===k}">${ic(i)}<span class="hb"><span class="hl"><b>${n}</b><span>${m?y+' z '+m:''}</span><strong>${m?p+' %':'–'}</strong><span class="ha">${ar}</span></span>${gx===k?`<small>${m?'Séria teraz '+c1+', rekord v období '+dni(mx):'Zatiaľ bez údajov'}</small>`:`<i>${pasik(k,a,N)}</i>`}</span></button>`};
+ R.innerHTML=SEG()+`<div class="paper br hp">${HN.map(row).join('')}<p class="sub">${N>30?'Stĺpec = týždeň, výška = splnené dni':'Plné = splnené, čiarka = bez zápisu'}<br>▲▼ zmena oproti predošlému obdobiu</p></div>`;
  R.querySelectorAll('[data-s]').forEach(e=>e.onclick=()=>{span=+e.dataset.s;graph()});
  R.querySelectorAll('[data-x]').forEach(e=>e.onclick=()=>{gx=gx===e.dataset.x?'':e.dataset.x;graph()})}
 function graph(){prep();if(gm==='n')return habits();const S=[],t=today(),mo=add(t,-((dt(t).getDay()+6)%7)),R=$('right');
