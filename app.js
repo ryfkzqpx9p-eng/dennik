@@ -1,5 +1,5 @@
 'use strict';
-const VER='D-13',KEY='dennik1',TOK='dennik1-kluc';
+const VER='D-14',KEY='dennik1',TOK='dennik1-kluc';
 const API='https://api.airtable.com/v0/appR5DyFuM5yr6TCI/tblmJBPcPnrfOqwvD';
 const F={date:'fldAU8nXzxcXphmKp',kg:'fld5ZImPJkBcTb4Gp',tuk:'fldFE6PTgbUkNpQX8',podk:'fldppXbApgYYGZRJr',visc:'fldefXxTjEHXenAXg',pas:'fldS1XoOlTkJQJbta',drinky:'fld8lDynTiBRKjQ1p',
  abc:'fldvdK0gfQRxdopce',cv:'fldQsgk7hQKPIRBcX',ch:'fld35u3SjEszDMCiV',kava:'fld0XHlaJrxxv1mcl',mask:'fldG0H487Kc1OvHes',esp:'fld755req3ncvPFOf',ua:'fldANg69M44GBvXrb',spanok:'fldr4InRsoAWiIePa',kroky:'fldQLiQGJavG3uO68',spanh:'fldtAv42X8F85K65O',liek:'fldBr0uq0zM2zPxk7',hr:'fldNQpa7GxiqgVRkD',dr:'fldUPujfJFNQZ1r6G',hv:'fldN5rX3vS5PgLcti',dv:'fldcFiXziqZXbv5W4'};
@@ -112,30 +112,79 @@ function tlEnd(){document.activeElement?.blur();$('tl').hidden=true;tD=null}
 $('tlF').onsubmit=e=>{e.preventDefault();if(!tD)return;const v=TL.map(k=>$('t-'+k).value.trim()),er=t=>{$('tlE').textContent=t};
  for(const i of[0,2]){if(!v[i]&&!v[i+1])continue;if(!v[i]||!v[i+1])return er('Zadaj horný aj dolný tlak');for(const j of[i,i+1])if(!/^\d+$/.test(v[j])||+v[j]<NUM[TL[j]][1]||+v[j]>NUM[TL[j]][2])return er(NUM[TL[j]][0]+' tlak: číslo od '+NUM[TL[j]][1]+' do '+NUM[TL[j]][2]);if(+v[i]<=+v[i+1])return er('Horný tlak musí byť vyšší než dolný')}
  const d=tD,hi=[0,2].some(i=>+v[i]>=180||+v[i+1]>=110);tlEnd();TL.forEach((k,i)=>{const n=v[i]?+v[i]:null;if((day(d)[k]??null)!==n)put(d,k,n)});
- if(hi)toast('Vysoká hodnota. Zmeraj sa o pár minút znova. Ak ostane vysoká, ozvi sa lekárovi, pri ťažkostiach volaj 155.',9000)};
+ if(hi)toast(VYS,9000)};
 $('tlDel').onclick=()=>{const d=tD;tlEnd();TL.forEach(k=>{if(day(d)[k]!=null)put(d,k,null)})};$('tlX').onclick=tlEnd;$('tl').onclick=e=>{if(e.target===$('tl'))tlEnd()};
 TL.forEach((k,i)=>$('t-'+k).oninput=e=>{const x=e.target;x.value=x.value.replace(/\D/g,'').slice(0,3);if(i<3&&(x.value.length===3||x.value.length===2&&+x.value>(i%2?29:30)))$('t-'+TL[i+1]).focus()});
-let tS='';
-function tlak(){const R=$('right'),S=serie().reverse(),ra=s=>{const a=dt(s[0]),b=dt(s[s.length-1]),m=x=>x.getDate()+'. '+(x.getMonth()+1)+'.';return s.length<2?m(a):(a.getMonth()===b.getMonth()?a.getDate()+'.':m(a))+' – '+m(b)};
- if(!S.length){R.innerHTML='<div class="paper br"><p class="sub">Zatiaľ žiadne meranie.<br>Tlak zadáš v časti Deň.</p></div>';return}
- const s=S.find(x=>x[0]===tS)||S[0],p=sPr(s),bezi=S[0][S[0].length-1]>=add(today(),-1)&&S[0].length<7;
- const w=Math.min(1000,R.clientWidth-(wide()?32:16))-26,h=wide()?300:172,N=Math.max(7,Math.round((dt(s[s.length-1])-dt(s[0]))/864e5)+1),bw=(w-40)/N;
- const P=[];for(let i=0;i<N;i++){const o=day(add(s[0],i));if(!s.includes(add(s[0],i)))continue;[par(o,0),par(o,2)].forEach((q,j)=>q&&P.push([36+(i+(j?.72:.28))*bw,q,j]))}
- const al=P.flatMap(q=>q[1]),lo=Math.min(70,Math.floor(Math.min(...al)/10)*10),hi=Math.max(140,Math.ceil(Math.max(...al)/10)*10),Y=v=>6+(hi-v)/(hi-lo)*(h-12);
+let tS='',tM='s';
+const KR={r:'R\u00E1no',v:'Ve\u010Der'};
+function tlGraf(w,h,P,N,lab){const al=P.flatMap(q=>q[1]),lo=Math.min(70,Math.floor(Math.min(...al)/10)*10),hi=Math.max(140,Math.ceil(Math.max(...al)/10)*10),Y=v=>6+(hi-v)/(hi-lo)*(h-12),bw=(w-40)/N;
  let g='';for(let v=lo;v<=hi;v+=20)g+=`<line x1="34" x2="${w}" y1="${Y(v)}" y2="${Y(v)}" stroke="#2a3531"/><text x="28" y="${Y(v)+4}" text-anchor="end">${v}</text>`;
  for(const v of[135,85])g+=`<line x1="34" x2="${w}" y1="${Y(v)}" y2="${Y(v)}" stroke="#97a69f" stroke-dasharray="5 4"/>`;
- [['#ff9fb2',0],['#8fb8ff',1]].forEach(([c,k])=>{g+=`<path d="M${P.map(q=>q[0].toFixed(1)+' '+Y(q[1][k]).toFixed(1)).join('L')}" fill="none" stroke="${c}" stroke-width="2"/>`+P.map(q=>`<circle cx="${q[0].toFixed(1)}" cy="${Y(q[1][k]).toFixed(1)}" r="3.6" fill="${q[2]?'#161d1b':c}" stroke="${c}" stroke-width="2"/>`).join('')});
- let lab='';for(let i=0;i<N;i++)lab+=`<text x="${36+(i+.5)*bw}" y="12" text-anchor="middle">${DN[dt(add(s[0],i)).getDay()]}</text>`;
- R.innerHTML=`<div class="paper br gp tp"><div class="th"><span><small>${p?'Priemer série':'Priemer od 3. dňa'}</small><b>${p?bp(p):'–'}</b></span><span><small>Ráno</small><strong>${p&&bp(sPr(s,1))||'–'}</strong></span><span><small>Večer</small><strong>${p&&bp(sPr(s,2))||'–'}</strong></span></div>
- <svg class="gr" viewBox="0 0 ${w} ${h}" role="img" aria-label="Horný a dolný tlak po dňoch">${g}</svg><svg class="gr" viewBox="0 0 ${w} 16">${lab}</svg><p class="sub">● ráno &nbsp;○ večer &nbsp;- - hranica 135/85</p></div>
- <div class="paper br hp">${S.map(x=>`<button class="tr${x===s?' on':''}" data-t="${x[0]}" aria-pressed="${x===s}"><b>${ra(x)}${x[x.length-1].slice(0,4)!==today().slice(0,4)?' '+x[x.length-1].slice(0,4):''}</b><span>${x===S[0]&&bezi?x.length+'. deň zo 7':dni(x.length)}</span><strong>${bp(sPr(x))||'–'}</strong></button>`).join('')}</div>`;
+ const X=q=>(36+q[0]*bw).toFixed(1);[['#ff9fb2',0],['#8fb8ff',1]].forEach(([c,k])=>{g+=`<path d="M${P.map(q=>X(q)+' '+Y(q[1][k]).toFixed(1)).join('L')}" fill="none" stroke="${c}" stroke-width="2"/>`+P.map(q=>`<circle cx="${X(q)}" cy="${Y(q[1][k]).toFixed(1)}" r="3.6" fill="${q[2]?'#161d1b':c}" stroke="${c}" stroke-width="2"/>`).join('')});
+ return`<svg class="gr" viewBox="0 0 ${w} ${h}" role="img" aria-label="Horn\u00FD a doln\u00FD tlak">${g}</svg><svg class="gr" viewBox="0 0 ${w} 16">${lab.map((t,i)=>`<text x="${36+(i+.5)*bw}" y="12" text-anchor="middle">${t}</text>`).join('')}</svg>`}
+function tlak(){const R=$('right'),al=serie().reverse(),S=al.filter((x,i)=>x.length>2||!i&&x[x.length-1]>=add(today(),-7)),yy=today().slice(0,4),w=Math.min(1000,R.clientWidth-(wide()?32:16))-26,h=wide()?230:172;
+ const ra=s=>{const a=dt(s[0]),b=dt(s[s.length-1]),m=x=>x.getDate()+'. '+(x.getMonth()+1)+'.';return s.length<2?m(a):(a.getMonth()===b.getMonth()?a.getDate()+'.':m(a))+' \u2013 '+m(b)};
+ if(!al.length){R.innerHTML='<div class="paper br"><p class="sub">Zatia\u013E \u017Eiadne meranie.<br>Tlak zad\u00E1\u0161 v \u010Dasti De\u0148 alebo ho na\u010D\u00EDta\u0161 v \u010Dasti Viac.</p></div>';return}
+ const sg='<div class="seg t2">'+[['s','S\u00E9rie'],['r','Roky']].map(([k,l])=>'<button data-y="'+k+'" class="plate'+(tM===k?' on':'')+'" aria-pressed="'+(tM===k)+'">'+l+'</button>').join('')+'</div>';
+ const hl=(t,a,b,c,l)=>`<div class="th"><span><small>${t}</small><b>${bp(a)||'\u2013'}</b></span><span><small>${l[0]}</small><strong>${bp(b)||'\u2013'}</strong></span><span><small>${l[1]}</small><strong>${bp(c)||'\u2013'}</strong></span></div>`;
+ const ro=(k,on,a,b,c)=>`<button class="tr${on?' on':''}" data-t="${k}" aria-pressed="${on}"><b>${a}</b><span>${b}</span><strong>${bp(c)||'\u2013'}</strong></button>`;let top='',li='';
+ if(tM==='r'){const G={};for(const d of al.flat())(G[d.slice(0,4)]||(G[d.slice(0,4)]=[])).push(d);const Y=Object.keys(G).sort().reverse(),y=G[tS]?tS:Y.find(x=>G[x].length>4)||Y[0],pd=(D,i)=>pr2(D.map(d=>i==null?tDen(d):par(day(d),i)).filter(Boolean)),P=[];
+  for(let m=0;m<12;m++){const D=G[y].filter(d=>+d.slice(5,7)===m+1);if(D.length)P.push([m+.5,pd(D),0])}
+  top=hl('Priemer roka '+y,pd(G[y]),pd(G[y],0),pd(G[y],2),['Do 12:00','Po 12:00'])+tlGraf(w,h,P,12,[1,2,3,4,5,6,7,8,9,10,11,12])+'<p class="sub">\u25CF priemer mesiaca &nbsp;- - hranica 135/85</p>';
+  li=Y.map(x=>ro(x,x===y,x,dni(G[x].length),pd(G[x]))).join('')}
+ else if(!S.length){top='<p class="sub">Zatia\u013E \u017Eiadna s\u00E9ria aspo\u0148 3 dn\u00ED.<br>Jednotliv\u00E9 merania s\u00FA v \u010Dasti Roky.</p>'}
+ else{const s=S.find(x=>x[0]===tS)||S[0],p=sPr(s),bezi=S[0][S[0].length-1]>=add(today(),-1)&&S[0].length<7,N=Math.max(7,Math.round((dt(s[s.length-1])-dt(s[0]))/864e5)+1),P=[],lab=[];
+  for(let i=0;i<N;i++){const d=add(s[0],i);lab.push(DN[dt(d).getDay()]);if(s.includes(d))[par(day(d),0),par(day(d),2)].forEach((q,j)=>q&&P.push([i+(j?.72:.28),q,j]))}
+  top=hl(p?'Priemer s\u00E9rie':'Priemer od 3. d\u0148a',p,p&&sPr(s,1),p&&sPr(s,2),['R\u00E1no','Ve\u010Der'])+tlGraf(w,h,P,N,lab)+'<p class="sub">\u25CF r\u00E1no &nbsp;\u25CB ve\u010Der &nbsp;- - hranica 135/85</p>';
+  li=S.map(x=>{const q=x[x.length-1].slice(0,4);return ro(x[0],x===s,ra(x)+(q!==yy?' '+q:''),x===S[0]&&bezi?x.length+'. de\u0148 zo 7':dni(x.length),sPr(x))}).join('')}
+ R.innerHTML=sg+'<div class="paper br gp tp">'+top+'</div>'+(li?'<div class="paper br hp">'+li+'</div>':'');
+ R.querySelectorAll('[data-y]').forEach(e=>e.onclick=()=>{tM=e.dataset.y;tS='';tlak()});
  R.querySelectorAll('[data-t]').forEach(e=>e.onclick=()=>{tS=e.dataset.t;tlak()})}
+
+// ---- tlak zo suboru MedM a z tlakomera ----
+// meranie = {d:den, h:'HH:MM', s:horny, y:dolny, z:zdroj}; rano je do 12:00
+const RAW='dennik1-tlak',nizke=r=>r.s<90||r.y<50;
+function cisti(L){const V={dup:0,datum:0,chyba:0},v=new Set(),U=[];
+ for(const r of L){const k=[r.d,r.h,r.s,r.y].join();if(v.has(k)){V.dup++;continue}v.add(k);
+  if(r.d>today()||r.d<'2010'||r.z!=='Apple Health'&&r.d<'2021'){V.datum++;continue} // tlakomer s nenastavenymi hodinami
+  if(!(r.s>=60&&r.s<=260&&r.y>=30&&r.y<=160&&r.s>r.y)){V.chyba++;continue}U.push(r)}
+ const C=U.filter(r=>!nizke(r)).sort((a,b)=>a.d+a.h<b.d+b.h?-1:1);V.chyba+=U.length-C.length;return{C,V}}
+const pol=C=>{const G={};for(const r of C){const k=r.d+(r.h<'12'?'r':'v');(G[k]||(G[k]=[])).push([r.s,r.y])}for(const k in G)G[k]=pr2(G[k]).map(Math.round);return G};
+function csvTlak(t){const R=t.replace(/^\uFEFF/,'').trim().split(/\r?\n/).map(l=>[...l.matchAll(/"([^"]*)"|([^,;]+)/g)].map(m=>m[1]??m[2])),H=R[0]||[],i=n=>H.findIndex(x=>n.includes(x.trim().toLowerCase())),a=[i(['d\u00E1tum','datum','date']),i(['\u010Das','cas','time']),i(['sys','systolic']),i(['dia','diastolic']),i(['zdroj','source'])];
+ if(a.slice(0,4).some(x=>x<0))return null;return R.slice(1).map(c=>({d:c[a[0]],h:(c[a[1]]||'').slice(0,5),s:+c[a[2]],y:+c[a[3]],z:c[a[4]]||''})).filter(r=>/^\d{4}-\d\d-\d\d$/.test(r.d)&&/^\d\d:\d\d$/.test(r.h))}
+// co sa ma zapisat: prazdne miesta, pri tlakomere aj priemer, ktory sa zmenil pribudnutim dalsieho merania
+function plan(C,old){const N=pol(C),O=old?pol(old):{},W=[];for(const k in N){const d=k.slice(0,10),i=k[10]==='r'?0:2,m=par(day(d),i),o=O[k];if(m?o&&bp(m)===bp(o)&&bp(m)!==bp(N[k]):true)W.push([d,i,N[k]])}return W.sort((a,b)=>a[0]<b[0]?1:a[0]>b[0]?-1:b[1]-a[1])}
+let iW=null,iRaw=null,bt=0;
+function imDlg(t,h,ok,fn){$('imT').textContent=t;$('imB').innerHTML=h;$('imOk').hidden=!ok;$('imOk').textContent=ok||'';$('imOk').onclick=fn;$('imX').textContent=ok||bt?'Zru\u0161i\u0165':'Zavrie\u0165';$('im').hidden=false}
+function imEnd(){bt++;try{bD?.gatt.disconnect()}catch{}$('im').hidden=true;iW=iRaw=null}
+const mer=n=>n+(n===1?' meranie':n>1&&n<5?' merania':' meran\u00ED');
+function suhrn(nazov,L,tl){const old=tl?JSON.parse(localStorage.getItem(RAW)||'[]'):null,{C,V}=cisti(tl?[...old,...L.filter(r=>!old.some(q=>q.d===r.d&&q.h===r.h&&q.s===r.s&&q.y===r.y))]:L),W=plan(C,old),D=new Set(W.map(x=>x[0])).size;iW=W;iRaw=tl?C.slice(-400):null;bt=0;
+ const vy=[V.chyba&&mer(V.chyba)+' s podozrivo n\u00EDzkou alebo chybnou hodnotou',V.datum&&mer(V.datum)+' so zl\u00FDm d\u00E1tumom',!tl&&V.dup&&V.dup+' duplic\u00EDt'].filter(Boolean);
+ const tn=new Date(Date.now()+3e5),hod=tl&&L.some(r=>r.d+r.h>iso(tn)+pad(tn.getHours())+':'+pad(tn.getMinutes()));
+ imDlg(nazov,'<p class="ib">'+(W.length?'Dopln\u00ED '+dni(D):'Ni\u010D nov\u00E9 na doplnenie')+'</p>'+(W.length&&W.length<7?W.map(([d,i,v])=>'<p class="ir"><span>'+dt(d).getDate()+'. '+(dt(d).getMonth()+1)+'. '+(i?'ve\u010Der':'r\u00E1no')+'</span><b>'+bp(v)+'</b></p>').join(''):'')+'<p class="sub">Prijat\u00E9: '+mer(L.length)+'.'+(vy.length?'<br>Vynechan\u00E9: '+vy.join(', ')+'.':'')+(W.length?'<br>Tvoje zap\u00EDsan\u00E9 hodnoty sa neprep\u00ED\u0161u.':'')+'</p>'+(hod?'<p class="wr">Hodiny v tlakomeri id\u00FA dopredu. Nastav ich, inak m\u00F4\u017Ee ve\u010Der spadn\u00FA\u0165 do \u010Fal\u0161ieho d\u0148a.</p>':''),W.length?'Doplni\u0165':'',zapisTl)}
+function zapisTl(){if(!iW)return;const n=new Set(iW.map(x=>x[0])).size;for(const[d,i,v]of iW)[0,1].forEach(j=>{const k=TL[i+j];(st.days[d]||(st.days[d]={}))[k]=v[j];(st.dirty[d]||(st.dirty[d]={}))[k]=1});
+ if(iRaw)try{localStorage.setItem(RAW,JSON.stringify(iRaw))}catch{}const hi=iW.some(([d,,v])=>d>=add(today(),-1)&&(v[0]>=180||v[1]>=110));imEnd();persist();draw();hi?toast(VYS,9000):toast('Tlak doplnen\u00FD: '+dni(n));sync()}
+const VYS='Vysok\u00E1 hodnota. Zmeraj sa o p\u00E1r min\u00FAt znova. Ak ostane vysok\u00E1, ozvi sa lek\u00E1rovi, pri \u0165a\u017Ekostiach volaj 155.';
+async function tlSubor(x){let L=null;try{L=csvTlak(await x.text())}catch{}if(!L||!L.length)return toast('Toto nie je s\u00FAbor s tlakom z MedM');suhrn('Tlak z MedM',L,false)}
+// Web Bluetooth, standardna sluzba Blood Pressure
+let bD=null,bOk=false;if(navigator.bluetooth)navigator.bluetooth.getAvailability().then(v=>{bOk=v;if(v){$('tlB').hidden=false;if(rv==='viac'&&(view!=='den'||wide()))right()}}).catch(()=>{});
+function sf(v,o){const r=v.getUint16(o,true);let m=r&0xfff,e=r>>12;if(m>=0x7fe&&m<=0x802)return null;if(m>0x7ff)m-=0x1000;if(e>7)e-=16;return m*10**e}
+function bpm(v){const f=v.getUint8(0),k=f&1?7.50062:1,n=new Date();let d=iso(n),h=pad(n.getHours())+':'+pad(n.getMinutes());if(f&2&&v.getUint16(7,true)){d=v.getUint16(7,true)+'-'+pad(v.getUint8(9))+'-'+pad(v.getUint8(10));h=pad(v.getUint8(11))+':'+pad(v.getUint8(12))}
+ const s=sf(v,1),y=sf(v,3);return s==null||y==null?null:{d,h,s:Math.round(s*k),y:Math.round(y*k),z:'tlakomer'}}
+function tlmStart(){if(tD)tlEnd();bt=1;imDlg('Tlakomer','<p>1. Na tlakomeri stla\u010D <b>AVG</b>, k\u00FDm neza\u010Dne blika\u0165 Bluetooth.</p><p>2. \u0164ukni na H\u013Eada\u0165 a vyber tlakomer.</p><p class="sub">Na iPhone maj po\u010Das toho vypnut\u00FD Bluetooth, inak meranie m\u00F4\u017Ee zachyti\u0165 MedM.</p>','H\u013Eada\u0165',tlm)}
+async function tlm(){const my=++bt,L=[],w8=ms=>new Promise(r=>setTimeout(r,ms)),say=t=>{if(my===bt)$('imB').innerHTML='<p class="ib">'+t+'</p><p class="sub">Ak Bluetooth na tlakomeri prestane blika\u0165, stla\u010D AVG znova.</p>'};
+ try{bD=await navigator.bluetooth.requestDevice({filters:[{services:['blood_pressure']},...['BPM','BP','Smart','TrueLife','Truelife','Pulse'].map(namePrefix=>({namePrefix}))],optionalServices:['blood_pressure']})}catch(e){if(my===bt&&e.name!=='NotFoundError')toast('Bluetooth: '+e.message);return}
+ if(my!==bt)return;$('imOk').hidden=true;say('Prip\u00E1jam sa\u2026');let last=0;const got=e=>{const r=bpm(e.target.value);if(r){L.push(r);last=Date.now();say('Prijat\u00E9: '+mer(L.length))}};
+ for(const end=Date.now()+18e4;my===bt&&Date.now()<end;){try{const g=await bD.gatt.connect(),c=await(await g.getPrimaryService('blood_pressure')).getCharacteristic('blood_pressure_measurement');c.addEventListener('characteristicvaluechanged',got);await c.startNotifications();if(!L.length)say('Pripojen\u00E9, \u010Dak\u00E1m na hodnoty\u2026');while(my===bt&&g.connected&&!(last&&Date.now()-last>2500))await w8(200)}catch{}
+  if(my!==bt)return;if(L.length){try{bD.gatt.disconnect()}catch{}return suhrn('Tlak z tlakomera',L,true)}await w8(1200)}
+ if(my===bt){bt=0;imDlg('Tlakomer','<p>Tlakomer sa neozval. Stla\u010D na \u0148om AVG a sk\u00FAs to znova.</p>','Sk\u00FAsi\u0165 znova',tlmStart)}}
+$('imX').onclick=imEnd;$('tlB').onclick=tlmStart;
 function ask(k){asked=[k,cur];const v=day(cur)[k];$('askL').textContent=NUM[k][0]+(k==='kg'?' (kg)':'')+' · '+dt(cur).getDate()+'. '+(dt(cur).getMonth()+1)+'.';$('askI').value=v==null?'':k==='kg'?fkg(v):f(v).replace(/,0$/,'');$('askE').textContent='';$('askDel').style.visibility=v==null?'hidden':'';$('ask').hidden=false;$('askI').focus();$('askI').select()}
 function askEnd(){$('askI').blur();$('ask').hidden=true;asked=null}
 $('askF').onsubmit=e=>{e.preventDefault();if(!asked)return;const[k,d]=asked,s=$('askI').value.trim().replace(',','.'),v=/^\d+(\.\d+)?$/.test(s)?+(+s).toFixed(k==='kg'?2:1):NaN;
  if(!(v>=NUM[k][1]&&v<=NUM[k][2])){$('askE').textContent=`Napíš číslo od ${NUM[k][1]} do ${NUM[k][2]}`;return}askEnd();put(d,k,v)};
 $('askDel').onclick=()=>{const[k,d]=asked;askEnd();put(d,k,null)};$('askX').onclick=askEnd;$('ask').onclick=e=>{if(e.target===$('ask'))askEnd()};
-addEventListener('keydown',e=>{if(e.key==='Escape'){if(asked)askEnd();if(tD)tlEnd()}});
+addEventListener('keydown',e=>{if(e.key==='Escape'){if(asked)askEnd();if(tD)tlEnd();if(!$('im').hidden)imEnd()}});
 function paint(){const d=day(cur),x=dt(cur),av=avg7(cur),yr=cur.slice(0,4)!==today().slice(0,4);
  $('title').textContent=DL[x.getDay()]+' '+x.getDate()+'. '+(x.getMonth()+1)+'.'+(yr?' '+cur.slice(0,4):'');
  $('title').setAttribute('aria-label',DL[x.getDay()]+' '+x.getDate()+'. '+(x.getMonth()+1)+'. '+cur.slice(0,4)+', prejsť na dnešok');
@@ -227,14 +276,14 @@ function tips(R,W,S,X,w,dd){const gp=R.querySelector('.gp'),V=[...gp.querySelect
 addEventListener('pointerdown',e=>{if(!e.target.closest?.('.gp'))tipOff()});
 function more(){const on=!!token();
  $('right').innerHTML=`<div class="paper br"><h2>Airtable</h2><p id="ms"></p>${on?'<button class="plate big" id="full">Načítať všetko znova</button><button class="plate big" id="out">Odpojiť zariadenie</button>':'<p>Vlož prístupový kľúč. Uloží sa len v tomto zariadení.</p><input class="inp" id="key" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Prístupový kľúč"><button class="plate big" id="paste">Vložiť zo schránky</button><button class="plate big" id="conn">Pripojiť</button>'}</div>
- <div class="paper br"><h2>Záloha</h2><p>Zapísaných dní: ${Object.keys(st.days).length}</p><button class="plate big" id="save">Uložiť zálohu</button><button class="plate big" id="imp" ${on&&st.full?'':'disabled'}>Načítať zo súboru</button><p class="sub">${on&&st.full?'Doplní len prázdne miesta, nič neprepíše.':'Súbor sa dá načítať až po pripojení.'}</p><input type="file" id="file" accept=".json,application/json" hidden></div><div class="paper br"><p>Šípka ukazuje zmenu oproti hodnote spred 30 dní, modrý bod znamená bez zmeny. Krivka pod váhou je posledných 30 dní.</p><p>Spánok a kroky posiela ranná skratka. Spánok patrí dňu, keď si sa zobudil, a zapne sa od 7 hodín. Kroky patria včerajšku a Chôdza sa zapne od 8 000.</p><p class="sub">Denník, verzia ${VER}</p></div>`;
+ <div class="paper br"><h2>Záloha</h2><p>Zapísaných dní: ${Object.keys(st.days).length}</p><button class="plate big" id="save">Uložiť zálohu</button><button class="plate big" id="imp" ${on&&st.full?'':'disabled'}>Načítať zo súboru</button><p class="sub">${on&&st.full?'Doplní len prázdne miesta, nič neprepíše.':'Súbor sa dá načítať až po pripojení.'}</p><input type="file" id="file" accept=".json,application/json" hidden></div><div class="paper br"><h2>Tlak</h2>${bOk?'<button class="plate big" id="tlmB">Načítať z tlakomera</button>':''}<button class="plate big" id="tlS" ${on&&st.full?'':'disabled'}>Načítať súbor z MedM</button><p class="sub">Doplní len prázdne miesta. Merania do 12:00 sú ráno, ostatné večer.</p><input type="file" id="tlFi" accept=".csv,text/csv,text/comma-separated-values" hidden></div><div class="paper br"><p>Šípka ukazuje zmenu oproti hodnote spred 30 dní, modrý bod znamená bez zmeny. Krivka pod váhou je posledných 30 dní.</p><p>Spánok a kroky posiela ranná skratka. Spánok patrí dňu, keď si sa zobudil, a zapne sa od 7 hodín. Kroky patria včerajšku a Chôdza sa zapne od 8 000.</p><p class="sub">Denník, verzia ${VER}</p></div>`;
  $('ms').textContent=stateText();$('ms').className=msg&&!busy?'err':'';
  if($('paste'))$('paste').onclick=async()=>{let t='';try{t=(await navigator.clipboard.readText()).trim()}catch{return toast('Schránka sa nedá prečítať, podrž prst v poli')}if(!t)return toast('Schránka je prázdna, skopíruj kľúč znova');if(!/^pat\w+\.\w+$/.test(t))return toast('V schránke nie je kľúč z Airtable');$('key').value=t;toast('Kľúč je vložený, ťukni Pripojiť')};
  if(on){$('full').onclick=()=>sync({full:true}).then(()=>toast(msg||'Hotovo'));
-  $('out').onclick=()=>{const n=Object.keys(st.dirty).length;if(confirm((n?'Pozor, '+n+' zmenených dní ešte nie je v Airtable. ':'')+'Odpojiť? Kľúč aj údaje sa z tohto zariadenia vymažú, v Airtable zostanú.')){localStorage.removeItem(TOK);localStorage.removeItem(KEY);st=load();msg='';draw()}}}
+  $('out').onclick=()=>{const n=Object.keys(st.dirty).length;if(confirm((n?'Pozor, '+n+' zmenených dní ešte nie je v Airtable. ':'')+'Odpojiť? Kľúč aj údaje sa z tohto zariadenia vymažú, v Airtable zostanú.')){localStorage.removeItem(TOK);localStorage.removeItem(KEY);localStorage.removeItem('dennik1-tlak');st=load();msg='';draw()}}}
  else $('conn').onclick=async()=>{const k=$('key').value.trim();if(!k)return;$('conn').disabled=true;$('ms').textContent='Overujem…';
   try{busy=true;await pull(true,k);localStorage.setItem(TOK,k);msg='';toast('Pripojené')}catch(e){msg=e.message}busy=false;draw();if(!msg)sync()};
- $('save').onclick=backup;$('imp').onclick=()=>$('file').click();$('file').onchange=e=>{const x=e.target.files[0];if(x)restore(x)}}
+ $('save').onclick=backup;if($('tlmB'))$('tlmB').onclick=tlmStart;$('tlS').onclick=()=>$('tlFi').click();$('tlFi').onchange=e=>{const x=e.target.files[0];e.target.value='';if(x)tlSubor(x)};$('imp').onclick=()=>$('file').click();$('file').onchange=e=>{const x=e.target.files[0];if(x)restore(x)}}
 async function backup(){const n='dennik-zaloha-'+today()+'.json',file=new File([JSON.stringify({dennik:1,days:st.days})],n,{type:'application/json'});
  if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[file]})){try{await navigator.share({files:[file]})}catch{}return}
  const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
