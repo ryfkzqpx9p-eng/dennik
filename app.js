@@ -1,12 +1,12 @@
 'use strict';
-const VER='D-15',KEY='dennik1',TOK='dennik1-kluc';
+const VER='D-16',KEY='dennik1',TOK='dennik1-kluc';
 const API='https://api.airtable.com/v0/appR5DyFuM5yr6TCI/tblmJBPcPnrfOqwvD';
 const F={date:'fldAU8nXzxcXphmKp',kg:'fld5ZImPJkBcTb4Gp',tuk:'fldFE6PTgbUkNpQX8',podk:'fldppXbApgYYGZRJr',visc:'fldefXxTjEHXenAXg',pas:'fldS1XoOlTkJQJbta',drinky:'fld8lDynTiBRKjQ1p',
  abc:'fldvdK0gfQRxdopce',cv:'fldQsgk7hQKPIRBcX',ch:'fld35u3SjEszDMCiV',kava:'fld0XHlaJrxxv1mcl',mask:'fldG0H487Kc1OvHes',esp:'fld755req3ncvPFOf',ua:'fldANg69M44GBvXrb',spanok:'fldr4InRsoAWiIePa',kroky:'fldQLiQGJavG3uO68',spanh:'fldtAv42X8F85K65O',liek:'fldBr0uq0zM2zPxk7',hr:'fldNQpa7GxiqgVRkD',dr:'fldUPujfJFNQZ1r6G',hv:'fldN5rX3vS5PgLcti',dv:'fldcFiXziqZXbv5W4'};
 const F_ALK='fldgpI83QKFsVZFw9',F_SUM='fldrFY3PVCF4di8iV';
 const NUM={kg:['Hmotnosť',40,200],tuk:['Tuk %',3,70],podk:['Podk. %',3,70],visc:['Viscerálny',1,60],pas:['Pás cm',50,200],kroky:['Kroky',0,100000],spanh:['Spánok h',0,24],hr:['Horný',60,260],dr:['Dolný',30,160],hv:['Horný',60,260],dv:['Dolný',30,160]};
 const ne=(t,l)=>`<del aria-label="${l||{Sacharidy:"Bez sacharidov",Drinky:"Bez drinkov",Káva:"Bez kávy"}[t]}">${t}</del>`;
-const H=[["abc","ABC strava","ABC","#ffcf4a","ABC"],["mask",ne("Sacharidy"),ne("Sach","Bez sacharidov"),"#c79bff",ne("Sacharidy")],["kava",ne("Káva"),ne("Káva"),"#ff9d78",ne("Káva")],["cv","Cvičenie","Cvič","#6fb4ff","Cvičenie"],["ch","Chôdza","Chôd","#5fe0d0","Chôdza"],["spanok","Spánok 7 h+","Spán","#9aa8ff","Spánok 7 h+"],["ua","UA","UA","#ffd83d","UA"],["esp","ESP","ESP","#ff7a6b","ESP"],["liek","Na spanie","Liek","#b9c7dc","Na spanie"]];
+const H=[["abc","ABC strava","ABC","#ffc04d","ABC"],["mask",ne("Sacharidy"),ne("Sach","Bez sacharidov"),"#ff9b45",ne("Sacharidy")],["kava",ne("Káva"),ne("Káva"),"#ff8266",ne("Káva")],["cv","Cvičenie","Cvič","#7fe391","Cvičenie"],["ch","Chôdza","Chôd","#4fd3a6","Chôdza"],["spanok","Spánok 7 h+","Spán","#74bbff","Spánok 7 h+"],["ua","UA","UA","#ffd83d","UA"],["esp","ESP","ESP","#ff7a6b","ESP"],["liek","Na spanie","Liek","#a9b6e8","Na spanie"]];
 const DN=['Ne','Po','Ut','St','Št','Pi','So'],DL=['Nedeľa','Pondelok','Utorok','Streda','Štvrtok','Piatok','Sobota'];
 const MES=['Január','Február','Marec','Apríl','Máj','Jún','Júl','August','September','Október','November','December'];
 const $=i=>document.getElementById(i),pad=n=>String(n).padStart(2,'0');
@@ -75,12 +75,19 @@ liek:'<g transform="rotate(-45 12 12)"><rect x="3" y="8" width="18" height="8" r
 nodrink:'<path d="M7 3.500h10l-.6 5.300a4.400 4.400 0 0 1-8.800 0ZM12 13.200v6.800M8.500 20.500h7M7.500 8h9"/>'+slash,
 drink:'<path d="M7 3.500h10l-.6 5.300a4.400 4.400 0 0 1-8.800 0ZM12 13.200v6.800M8.500 20.500h7M7.500 8h9"/>'};
 const ic=k=>`<svg class="ic" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">${I[k]}</svg>`;
+const VL='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4M5 5c4-2.500 7 2.500 14 0v9c-7 2.500-10-2.500-14 0M5 9.500c4-2.500 7 2.500 14 0"/></svg>';
 const EQ='<span class="ar eq"></span>'; // modry bod = bez zmeny
 const LO=['tuk','visc','pas'];
-const card=()=>`<div class="p"><div class="w"><button class="pm" data-k="-.05" aria-label="Menej">−</button><button class="kgb" data-n="kg"><span class="n" id="v-kg"></span></button><button class="pm" data-k=".05" aria-label="Viac">+</button></div><div class="w"><span></span><div class="av" id="avg"></div><span></span></div><svg class="sp" id="sp" viewBox="0 0 280 36" preserveAspectRatio="none" aria-hidden="true"></svg><div class="four">${LO.map(k=>`<button class="st" data-n="${k}"><small>${NUM[k][0]}</small><b id="v-${k}"></b></button>`).join('')}<button class="st" id="bTl"><small>Tlak</small><b id="v-tl"></b></button></div></div>`;
-function spark(){const P=[];for(let i=29;i>=0;i--){const v=day(add(cur,-i)).kg;if(v!=null)P.push([29-i,v])}if(P.length<2)return'';
- const v=P.map(p=>p[1]),lo=Math.min(...v),h=Math.max(...v)-lo||1,q=P.map(([x,y])=>(5+x*270/29).toFixed(1)+' '+(31-(y-lo)/h*26).toFixed(1));
- return`<path d="M${q.join('L')}" fill="none" stroke="#c3ee6b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="M${q[q.length-1]}h0" stroke="#c3ee6b" stroke-width="9" stroke-linecap="round" vector-effect="non-scaling-stroke"/>`}
+const card=()=>`<div class="p hero"><canvas id="ark" aria-hidden="true"></canvas><div class="w"><button class="pm" data-k="-.05" aria-label="Menej">−</button><button class="kgb" data-n="kg"><span class="n" id="v-kg"></span></button><button class="pm" data-k=".05" aria-label="Viac">+</button></div><div class="pil"><span id="dl"></span></div><svg class="sp" id="sp" viewBox="0 0 280 30" preserveAspectRatio="none" aria-hidden="true"></svg><div class="cap"><span>30 dní</span><span id="avg"></span></div></div><div class="p snap"><div class="four">${LO.map(k=>`<button class="st" data-n="${k}"><small>${NUM[k][0]}</small><b id="v-${k}"></b></button>`).join('')}<button class="st" id="bTl"><small>Tlak</small><b id="v-tl"></b></button></div></div>`;
+function spark(){const P=[];for(let i=29;i>=0;i--)P.push(day(add(cur,-i)).kg??null);const v=P.filter(x=>x!=null),lo=Math.min(...v),h=Math.max(...v)-lo||1;
+ return P.map((y,i)=>{const x=(3+i*274/29).toFixed(1),n=i===29;return y==null?'<path d="M'+x+' 29v-1.5" stroke="#fff" stroke-opacity=".25" stroke-width="1.5" vector-effect="non-scaling-stroke"/>':'<path d="M'+x+' 30V'+(23-(y-lo)/h*21).toFixed(1)+'" stroke="'+(n?'#86efa0':'#fff')+'" stroke-opacity="'+(n?1:.5)+'" stroke-width="'+(n?3:1.5)+'" vector-effect="non-scaling-stroke"/>'}).join('')}
+// obluk z bodiek: rozsvietena cast = splnene navyky dna
+const SPL=['abc','mask','kava','cv','ch','spanok','ua','esp'],spl=d=>SPL.filter(k=>d[k]).length+(d.drinky===0?1:0);let arkS='';
+function ark(n){const c=$('ark'),w=c.clientWidth,h=c.clientHeight,q=Math.min(3,devicePixelRatio||1),k=[w,h,q,n].join();if(!w||k===arkS)return;arkS=k;c.width=w*q;c.height=h*q;const g=c.getContext('2d');g.scale(q,q);
+ const cx=w/2,cy=h*.56,rx=w*.42,ry=h*.47,A=Math.PI*.9,Z=Math.PI*2.1,M=A+(Z-A)*n/9;let sd=7;const R=()=>(sd=(sd*16807)%2147483647)/2147483647;
+ if(n){g.lineCap='round';for(let i=9;i;i--){g.strokeStyle='rgba(46,190,104,'+(.022+(9-i)*.006)+')';g.lineWidth=i*8;g.beginPath();g.ellipse(cx,cy,rx,ry,0,A,M);g.stroke()}}
+ for(let i=0;i<2600;i++){const a=A+R()*(Z-A),on=a<=M,v=Math.sin(a*7)*.05+Math.sin(a*17+1)*.025,d=(R()+R()+R()-1.5)*.24,m=1+v+d*(.5+Math.abs(Math.sin(a*3.1))),s=R()<.06?1.5:.5+R()*.5;
+  g.fillStyle=on?'rgba('+(R()<.2?'205,255,220,':'84,232,140,')+(.9-Math.abs(d)*3).toFixed(2)+')':'rgba(190,200,195,'+(.26-Math.abs(d)).toFixed(2)+')';const X=cx+Math.cos(a)*rx*m,Y=cy+Math.sin(a)*ry*m;if(Math.abs(X-cx)<66&&Y>11)continue;g.beginPath();g.arc(X,Y,s,0,7);g.fill()}}
 
 // ---- den ----
 function stateText(){const n=Object.keys(st.dirty).length,dn=n===1?'1 deň':n<5?n+' dni':n+' dní';
@@ -91,7 +98,7 @@ function ago(k,d){const m=add(d,-30);for(let i=0;i<=5;i++)for(const j of i?[-i,i
 function avg7(d){const a=[];for(let i=0;i<7;i++){const v=day(add(d,-i)).kg;if(v!=null)a.push(v)}return a.length?a.reduce((x,y)=>x+y,0)/a.length:null}
 const tap=(e,fn)=>{e.onclick=fn;if(e.tagName==='g')e.onkeydown=x=>{if(x.key==='Enter'||x.key===' '){x.preventDefault();fn()}}};
 function build(){
- $('day').innerHTML=`${card()}<div class="p d"><span>${ic('drink')}Drinky</span><i>${[0,1,2,3].map(n=>`<button class="dk${n?' z':''}" data-a="${n}">${n===3?'3+':n}</button>`).join('')}</i></div><div class="g">${H.map(h=>`<button class="t" style="--c:${h[3]}" data-h="${h[0]}">${ic(h[0])}<span>${h[4]}</span></button>`).join('')}</div>`;
+ $('day').innerHTML=`${card()}<div class="p d" id="dr"><span>${ic('drink')}Drinky</span><i>${[0,1,2,3].map(n=>`<button class="dk${n?' z':''}" data-a="${n}">${n===3?'3+':n}</button>`).join('')}</i></div><div class="g">${H.map(h=>`<button class="t" style="--c:${h[3]}" data-h="${h[0]}"><i class="ok"></i>${h[0]==='ua'||h[0]==='esp'?VL:ic(h[0])}<span>${h[4]}</span></button>`).join('')}</div>`;
  const q=(s,fn)=>$('day').querySelectorAll(s).forEach(e=>tap(e,()=>fn(e)));
  q('[data-k]',e=>{const v=day(cur).kg??last('kg',cur);if(v==null)return ask('kg');put(cur,'kg',Math.round((v+ +e.dataset.k)*20)/20)});
  q('[data-n]',e=>ask(e.dataset.n));$('bTl').onclick=askT;
@@ -118,9 +125,9 @@ TL.forEach((k,i)=>$('t-'+k).oninput=e=>{const x=e.target;x.value=x.value.replace
 let tS='',tM='s';
 const KR={r:'R\u00E1no',v:'Ve\u010Der'};
 function tlGraf(w,h,P,N,lab){const al=P.flatMap(q=>q[1]),lo=Math.min(70,Math.floor(Math.min(...al)/10)*10),hi=Math.max(140,Math.ceil(Math.max(...al)/10)*10),Y=v=>6+(hi-v)/(hi-lo)*(h-12),bw=(w-40)/N;
- let g='';for(let v=lo;v<=hi;v+=20)g+=`<line x1="34" x2="${w}" y1="${Y(v)}" y2="${Y(v)}" stroke="#2a3531"/><text x="28" y="${Y(v)+4}" text-anchor="end">${v}</text>`;
- for(const v of[135,85])g+=`<line x1="34" x2="${w}" y1="${Y(v)}" y2="${Y(v)}" stroke="#97a69f" stroke-dasharray="5 4"/>`;
- const X=q=>(36+q[0]*bw).toFixed(1);[['#ff9fb2',0],['#8fb8ff',1]].forEach(([c,k])=>{g+=`<path d="M${P.map(q=>X(q)+' '+Y(q[1][k]).toFixed(1)).join('L')}" fill="none" stroke="${c}" stroke-width="2"/>`+P.map(q=>`<circle cx="${X(q)}" cy="${Y(q[1][k]).toFixed(1)}" r="3.6" fill="${q[2]?'#161d1b':c}" stroke="${c}" stroke-width="2"/>`).join('')});
+ let g='';for(let v=lo;v<=hi;v+=20)g+=`<line x1="34" x2="${w}" y1="${Y(v)}" y2="${Y(v)}" stroke="#363b3d"/><text x="28" y="${Y(v)+4}" text-anchor="end">${v}</text>`;
+ for(const v of[135,85])g+=`<line x1="34" x2="${w}" y1="${Y(v)}" y2="${Y(v)}" stroke="#a3aaa6" stroke-dasharray="5 4"/>`;
+ const X=q=>(36+q[0]*bw).toFixed(1);[['#ff9fb2',0],['#8fb8ff',1]].forEach(([c,k])=>{g+=`<path d="M${P.map(q=>X(q)+' '+Y(q[1][k]).toFixed(1)).join('L')}" fill="none" stroke="${c}" stroke-width="2"/>`+P.map(q=>`<circle cx="${X(q)}" cy="${Y(q[1][k]).toFixed(1)}" r="3.6" fill="${q[2]?'#202324':c}" stroke="${c}" stroke-width="2"/>`).join('')});
  return`<svg class="gr" viewBox="0 0 ${w} ${h}" role="img" aria-label="Horn\u00FD a doln\u00FD tlak">${g}</svg><svg class="gr" viewBox="0 0 ${w} 16">${lab.map((t,i)=>`<text x="${36+(i+.5)*bw}" y="12" text-anchor="middle">${t}</text>`).join('')}</svg>`}
 function tlak(){const R=$('right'),al=serie().reverse(),S=al.filter((x,i)=>x.length>2||!i&&x[x.length-1]>=add(today(),-7)),yy=today().slice(0,4),w=Math.min(1000,R.clientWidth-(wide()?32:16))-26,h=wide()?230:172;
  const ra=s=>{const a=dt(s[0]),b=dt(s[s.length-1]),m=x=>x.getDate()+'. '+(x.getMonth()+1)+'.';return s.length<2?m(a):(a.getMonth()===b.getMonth()?a.getDate()+'.':m(a))+' \u2013 '+m(b)};
@@ -188,17 +195,17 @@ $('askF').onsubmit=e=>{e.preventDefault();if(!asked)return;const[k,d]=asked,s=$(
 $('askDel').onclick=()=>{const[k,d]=asked;askEnd();put(d,k,null)};$('askX').onclick=askEnd;$('ask').onclick=e=>{if(e.target===$('ask'))askEnd()};
 addEventListener('keydown',e=>{if(e.key==='Escape'){if(asked)askEnd();if(tD)tlEnd();if(!$('im').hidden)imEnd()}});
 function paint(){const d=day(cur),x=dt(cur),av=avg7(cur),yr=cur.slice(0,4)!==today().slice(0,4);
- $('title').textContent=DL[x.getDay()]+' '+x.getDate()+'. '+(x.getMonth()+1)+'.'+(yr?' '+cur.slice(0,4):'');
+ $('title').innerHTML='<b>'+DL[x.getDay()]+' '+x.getDate()+'. '+(x.getMonth()+1)+'.'+(yr?' '+cur.slice(0,4):'')+'</b><small>'+spl(d)+' z 9 splnených</small>';ark(spl(d));$('dr').className='p d'+(d.drinky==null?'':d.drinky?' pil1':' nul');
  $('title').setAttribute('aria-label',DL[x.getDay()]+' '+x.getDate()+'. '+(x.getMonth()+1)+'. '+cur.slice(0,4)+', prejsť na dnešok');
  $('next').style.visibility=cur>=today()?'hidden':'';
  for(const k of ['kg',...LO]){const v=d[k]??last(k,cur),o=ago(k,cur),t=$('v-'+k),df=v==null||o==null?0:Math.round((v-o)*100)/100;
-  t.innerHTML=(v==null?'–':k==='kg'?fkg(v)+'<small>kg</small>':f(v,k==='tuk'?1:v%1?1:0))+(df?`<span class="ar ${df<0?'dn-':'up-'}">${df<0?'▼':'▲'}</span>`:v!=null&&o!=null?EQ:'');
-  t.classList.toggle('dim',d[k]==null);t.closest('button').setAttribute('aria-label',NUM[k][0]+' '+(v==null?'bez údaja':f(v))+(df?df<0?', klesá':', stúpa':v!=null&&o!=null?', bez zmeny':''))}
+  t.innerHTML=(v==null?'–':k==='kg'?fkg(v)+'<small>kg</small>':f(v,k==='tuk'?1:v%1?1:0))+(k==='kg'?'':df?`<span class="ar ${df<0?'dn-':'up-'}">${df<0?'▼':'▲'}</span>`:v!=null&&o!=null?EQ:'');
+  if(k==='kg'){const e=$('dl');e.parentNode.style.visibility=v==null||o==null?'hidden':'';e.className=df>0?'up':'';e.textContent=df?(df<0?'▼ ':'▲ ')+fkg(Math.abs(df))+' kg za 30 dní':'Bez zmeny za 30 dní'}t.classList.toggle('dim',d[k]==null);t.closest('button').setAttribute('aria-label',NUM[k][0]+' '+(v==null?'bez údaja':f(v))+(df?df<0?', klesá':', stúpa':v!=null&&o!=null?', bez zmeny':''))}
  {const o=tDen(cur);let l=o;if(!o){let b='';for(const x in st.days)if(x<cur&&x>b&&tDen(x))b=x;l=b&&tDen(b)}$('v-tl').textContent=bp(l)||'–';$('v-tl').classList.toggle('dim',!o);$('bTl').setAttribute('aria-label','Tlak '+(bp(l)||'bez údaja')+(l&&!o?', staršie meranie':''))}
- $('avg').textContent=av==null?'':'priemer 7 dní: '+f(av)+' kg';$('sp').innerHTML=spark();
+ $('avg').textContent=av==null?'':'priemer 7 dní '+f(av)+' kg';$('sp').innerHTML=spark();
  $('day').querySelectorAll('[data-a]').forEach(b=>{const on=d.drinky=== +b.dataset.a;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
  $('day').querySelectorAll('[data-h]').forEach(b=>{const on=!!d[b.dataset.h];b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);if(b.dataset.h==='liek'){const m=mix(d);b.classList.toggle('mix',m);b.lastElementChild.textContent=m?'+ alkohol':'Na spanie';b.setAttribute('aria-label','Liek na spanie'+(m?', pozor, v ten istý deň aj alkohol':''))}
-  const h=b.dataset.h,A=AUTO[h];if(!A)return;const v=d[A[0]];b.lastElementChild.innerHTML=v==null?H.find(x=>x[0]===h)[4]:A[2]+'<em>'+A[1](v)+'</em>';
+  const h=b.dataset.h,A=AUTO[h];if(!A)return;const v=d[A[0]];b.lastElementChild.innerHTML=v==null?H.find(x=>x[0]===h)[4]:'<em>'+A[1](v)+'</em>'+A[2];
   if(st.auto?.[cur]?.[h]&&view==='den'||st.auto?.[cur]?.[h]&&wide()){delete st.auto[cur][h];if(!Object.keys(st.auto[cur]).length)delete st.auto[cur];persist();b.classList.add('auto');setTimeout(()=>b.classList.remove('auto'),1900)}});
  $('lamp').className=!token()?'':msg&&!busy?'bad':busy||Object.keys(st.dirty).length?'wait':'good';$('lamp').title=stateText();
  if(wide()&&rv!=='viac')right();else if(rv==='viac'&&$('ms')){$('ms').textContent=stateText()}}
@@ -209,7 +216,7 @@ function table(){const t=today(),n=new Date(+mon.slice(0,4),+mon.slice(5),0).get
   R.push(`<tr data-d="${d}" class="${w%6===0?'we':''}${wide()&&d===cur?' sel':''}"><td>${DN[w]} <b>${i}.</b></td><td><b>${f(o.kg)}</b></td><td class="x">${f(o.tuk)}</td><td class="x">${f(o.visc).replace(/,0$/,'')}</td><td class="x">${f(o.pas).replace(/,0$/,'')}</td><td class="x">${bp(pr2(pary(o)))}</td><td class="x">${o.kroky==null?'':tis(o.kroky)}</td><td class="x">${o.spanh==null?'':f(o.spanh)}</td><td>${o.drinky==null?'':o.drinky===0?'<i style="--c:#7ddc6a">0</i>':o.drinky>=3?'3+':o.drinky}</td>${H.map((h,j)=>`<td class="${j>4?'x':''}">${o[h[0]]?`<i style="--c:${h[3]}">${ic(h[0])}</i>`:''}</td>`).join('')}</tr>`)}
  $('right').innerHTML=`<div class="paper br flat"><table><thead><tr><th>Deň</th><th>kg</th><th class="x">Tuk</th><th class="x">Viscer.</th><th class="x">Pás</th><th class="x">Tlak</th><th class="x">Kroky</th><th class="x">Spánok</th><th>Drink</th>${H.map((h,j)=>`<th class="${j>4?'x':''}">${h[2]}</th>`).join('')}</tr></thead><tbody>${R.join('')}</tbody></table></div>`;
  $('right').querySelectorAll('tr[data-d]').forEach(r=>r.onclick=()=>{cur=r.dataset.d;if(!wide())view='den';draw()})}
-const G=[['kg','Hmotnosť','kg','#c3ee6b',2],['tuk','Telesný tuk','%','#ffb366',1],['visc','Viscerálny tuk','','#c79bff',1],['pas','Pás','cm','#6fb4ff',1]];
+const G=[['kg','Hmotnosť','kg','#86efa0',2],['tuk','Telesný tuk','%','#ff9f4d',1],['visc','Viscerálny tuk','','#f2d65c',1],['pas','Pás','cm','#6fb4ff',1]];
 let gOn={kg:1,tuk:1,visc:1,pas:1};try{const s=JSON.parse(localStorage.getItem('dennik1-graf'));if(s&&G.some(x=>s[x[0]]))gOn=s}catch{}
 let tipOff=()=>{};
 let gm='h',gx='';
@@ -255,7 +262,7 @@ function graph(){prep();if(gm==='n')return habits();if(gm==='t')return tlak();co
   const v=P.map(p=>p[1]);let lo=Math.floor(Math.min(...v)),hi=Math.ceil(Math.max(...v));if(hi===lo){lo--;hi++}else if(hi-lo<2)hi=lo+2;
   const st0=Math.max(1,Math.ceil((hi-lo)/(h>150?5:h>90?3:2)));hi=lo+Math.ceil((hi-lo)/st0)*st0;
   const Y=q=>8+(hi-q)/(hi-lo)*(h-16);let a='',b='';P.forEach(([i,q],j)=>{const p=X(i).toFixed(1)+' '+Y(q).toFixed(1);if(j){const m=X(P[j-1][0]).toFixed(1)+' '+Y(P[j-1][1]).toFixed(1);i-P[j-1][0]===1?a+=`M${m}L${p}`:b+=`M${m}L${p}`}});
-  S.push({k,un,c,Y,h});let gr='';for(let q=lo;q<=hi;q+=st0)gr+=`<line x1="34" x2="${w}" y1="${Y(q)}" y2="${Y(q)}" stroke="#2a3531"/><text x="28" y="${Y(q)+4}" text-anchor="end">${q}</text>`;
+  S.push({k,un,c,Y,h});let gr='';for(let q=lo;q<=hi;q+=st0)gr+=`<line x1="34" x2="${w}" y1="${Y(q)}" y2="${Y(q)}" stroke="#363b3d"/><text x="28" y="${Y(q)+4}" text-anchor="end">${q}</text>`;
   const l=v[v.length-1],d=Math.round((l-v[0])*10)/10;
   return head(`${dd&&k==='kg'?fkg(l):f(l)}${un?' '+un:''}${d?` <em class="${d<0?'dn-':'up-'}">${d<0?'▼':'▲'} ${f(Math.abs(d))}</em>`:P.length>1?' '+EQ:''}`)+`<svg class="gr gv" viewBox="0 0 ${w} ${h}" role="img" aria-label="${n}, ${dd?'po dňoch':'týždenný priemer'}">${gr}<path d="${b}" stroke="${c}" stroke-width="1.6" stroke-dasharray="2 4" fill="none"/><path d="${a}" stroke="${c}" stroke-width="2.4" stroke-linecap="round" fill="none"/>${P.map(([i,q])=>`<circle cx="${X(i)}" cy="${Y(q)}" r="${span>26&&!wide()?1.8:3}" fill="${c}"/>`).join('')}</svg>`};
  let lab='',lx=-99;W.forEach((q,i)=>{const d=dt(q.s),x=X(i);if(x-lx>=(span===7?33:44)){lab+=`<text x="${Math.min(x,w-19)}" y="12" text-anchor="middle">${span===7?DN[d.getDay()]:d.getDate()+'.'+(d.getMonth()+1)+'.'}</text>`;lx=x}});
@@ -278,7 +285,7 @@ function tips(R,W,S,X,w,dd){const gp=R.querySelector('.gp'),V=[...gp.querySelect
 addEventListener('pointerdown',e=>{if(!e.target.closest?.('.gp'))tipOff()});
 function more(){const on=!!token();
  $('right').innerHTML=`<div class="paper br"><h2>Airtable</h2><p id="ms"></p>${on?'<button class="plate big" id="full">Načítať všetko znova</button><button class="plate big" id="out">Odpojiť zariadenie</button>':'<p>Vlož prístupový kľúč. Uloží sa len v tomto zariadení.</p><input class="inp" id="key" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Prístupový kľúč"><button class="plate big" id="paste">Vložiť zo schránky</button><button class="plate big" id="conn">Pripojiť</button>'}</div>
- <div class="paper br"><h2>Záloha</h2><p>Zapísaných dní: ${Object.keys(st.days).length}</p><button class="plate big" id="save">Uložiť zálohu</button><button class="plate big" id="imp" ${on&&st.full?'':'disabled'}>Načítať zo súboru</button><p class="sub">${on&&st.full?'Doplní len prázdne miesta, nič neprepíše.':'Súbor sa dá načítať až po pripojení.'}</p></div><div class="paper br"><h2>Tlak</h2>${bOk?'<button class="plate big" id="tlmB">Načítať z tlakomera</button>':''}<button class="plate big" id="tlS" ${on&&st.full?'':'disabled'}>Načítať súbor z MedM</button><p class="sub">Doplní len prázdne miesta. Merania do 12:00 sú ráno, ostatné večer.</p></div><div class="paper br"><p>Šípka ukazuje zmenu oproti hodnote spred 30 dní, modrý bod znamená bez zmeny. Krivka pod váhou je posledných 30 dní.</p><p>Spánok a kroky posiela ranná skratka. Spánok patrí dňu, keď si sa zobudil, a zapne sa od 7 hodín. Kroky patria včerajšku a Chôdza sa zapne od 8 000.</p><p class="sub">Denník, verzia ${VER}</p></div>`;
+ <div class="paper br"><h2>Záloha</h2><p>Zapísaných dní: ${Object.keys(st.days).length}</p><button class="plate big" id="save">Uložiť zálohu</button><button class="plate big" id="imp" ${on&&st.full?'':'disabled'}>Načítať zo súboru</button><p class="sub">${on&&st.full?'Doplní len prázdne miesta, nič neprepíše.':'Súbor sa dá načítať až po pripojení.'}</p></div><div class="paper br"><h2>Tlak</h2>${bOk?'<button class="plate big" id="tlmB">Načítať z tlakomera</button>':''}<button class="plate big" id="tlS" ${on&&st.full?'':'disabled'}>Načítať súbor z MedM</button><p class="sub">Doplní len prázdne miesta. Merania do 12:00 sú ráno, ostatné večer.</p></div><div class="paper br"><p>Šípka ukazuje zmenu oproti hodnote spred 30 dní, modrý bod znamená bez zmeny. Čiarky pod váhou sú posledných 30 dní, vyššia čiarka je vyššia váha. Oblúk sa rozsvecuje podľa splnených návykov, Na spanie sa nepočíta.</p><p>Spánok a kroky posiela ranná skratka. Spánok patrí dňu, keď si sa zobudil, a zapne sa od 7 hodín. Kroky patria včerajšku a Chôdza sa zapne od 8 000.</p><p class="sub">Denník, verzia ${VER}</p></div>`;
  $('ms').textContent=stateText();$('ms').className=msg&&!busy?'err':'';
  if($('paste'))$('paste').onclick=async()=>{let t='';try{t=(await navigator.clipboard.readText()).trim()}catch{return toast('Schránka sa nedá prečítať, podrž prst v poli')}if(!t)return toast('Schránka je prázdna, skopíruj kľúč znova');if(!/^pat\w+\.\w+$/.test(t))return toast('V schránke nie je kľúč z Airtable');$('key').value=t;toast('Kľúč je vložený, ťukni Pripojiť')};
  if(on){$('full').onclick=()=>sync({full:true}).then(()=>toast(msg||'Hotovo'));
