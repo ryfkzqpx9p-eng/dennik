@@ -143,3 +143,22 @@ h2{font-size:20px;letter-spacing:-.02em;font-weight:600}p{color:#cdd4d0}td i{bor
 .hp{overflow:hidden}@media(max-width:899px){.hr{height:39px}}@media(min-width:900px){.hr{height:49px}}#pR main{margin-bottom:6px}
 @media(min-width:900px){#pDay{border:0}.hero{border-radius:0 0 34px 34px}nav{margin:0 16px 12px}#day{padding-bottom:14px}}
 @media(min-height:700px){#ark{height:196px}.hero{padding-top:calc(62px + env(safe-area-inset-top))}}
+/* ---- D-17: hlbka, ziara, kresby ---- */
+body{background:radial-gradient(70% 45% at 100% 100%,#16301f,transparent),radial-gradient(60% 40% at 0 60%,#14231b,transparent),#0e1010}
+.hero{background:linear-gradient(180deg,#1b1f1e,#16191a 45%,#2a2e2f);box-shadow:inset 0 -1px 0 #ffffff1f,0 10px 30px -12px #000}#ark{inset:0;height:100%}
+.key,.pm{background:linear-gradient(160deg,#4a5352b8,#232929b8)!important;box-shadow:inset 0 0 0 1px #ffffff1c,inset 0 1px 0 #ffffff2e,0 4px 12px #0007;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.n{font-size:66px;text-shadow:0 2px 18px #0009}
+.pil span{background:linear-gradient(180deg,#1e5134d9,#123020d9);box-shadow:0 0 16px #37d47a40}.pil span.up{background:linear-gradient(180deg,#6b3d10d9,#3a220bd9);box-shadow:0 0 16px #ff9a3c40}
+.snap{background:radial-gradient(60% 110% at 88% 110%,#8a4630,transparent 80%),radial-gradient(50% 120% at 40% 120%,#4a2c25,transparent),linear-gradient(180deg,#2c3031,#232627);box-shadow:inset 0 1px 0 #ffffff1f}
+.st{height:58px;gap:0;align-items:stretch;text-align:left}.st small{line-height:16px}.st b{line-height:20px}.mi{width:calc(100% - 10px);height:13px;margin-top:2px;fill:none;stroke:#ffc9a8;stroke-opacity:.85;stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round}
+#dr{box-shadow:inset 0 1px 0 #ffffff26;background:linear-gradient(180deg,#2c3031,#212425)}.dk.on{box-shadow:0 2px 12px #0006}
+#dr.nul{background:radial-gradient(40% 150% at 82% 0,#c5e68a,transparent 75%),radial-gradient(40% 160% at 45% 120%,#63b878,transparent 75%),radial-gradient(30% 130% at 62% 10%,#1b5a35,transparent),linear-gradient(90deg,#1c6b55,#3f8f52)}
+#dr.pil1{background:radial-gradient(40% 150% at 90% 110%,#ffd79a,transparent 75%),radial-gradient(40% 150% at 45% -10%,#e8862c,transparent 75%),linear-gradient(90deg,#8f300a,#c8651a)}
+#day .t,#day .t:nth-child(n+7){border-radius:22px;padding-bottom:7px;color:#dbe1dd;background:radial-gradient(85% 90% at 105% 100%,color-mix(in srgb,var(--b) 42%,transparent),transparent),linear-gradient(170deg,#2a2e2f,#1d2021);box-shadow:inset 0 1px 0 #ffffff1a}
+#day .t.on{background:radial-gradient(45% 60% at 104% 72%,var(--l),transparent),radial-gradient(60% 55% at 62% -8%,color-mix(in srgb,var(--l) 65%,var(--b)),transparent),radial-gradient(45% 70% at 48% 62%,var(--a),transparent),radial-gradient(60% 50% at 0 0,var(--b),transparent),linear-gradient(200deg,var(--b),var(--a) 72%);box-shadow:inset 0 1px 0 #ffffff59,inset 0 0 0 .5px #ffffff26,0 8px 20px -10px var(--b)}
+#day .t .kr{right:-15px;top:-15px;width:78px;height:78px;fill:none;stroke:currentColor;stroke-width:.95;stroke-linecap:round;stroke-linejoin:round;opacity:.45;-webkit-mask:linear-gradient(205deg,#000 48%,#0000 76%);mask:linear-gradient(205deg,#000 48%,#0000 76%);color:color-mix(in srgb,var(--l) 70%,#fff)}#day .t.on .kr{opacity:.8;color:color-mix(in srgb,var(--l) 45%,#fff)}
+.ok{top:8px}.t u{position:absolute;left:31px;top:8px;line-height:17px;font-size:12px;font-weight:600;text-decoration:none;font-variant-numeric:tabular-nums;color:inherit;opacity:.95;text-shadow:0 0 6px #0009}#day .t span{text-shadow:0 1px 6px #0008}
+nav{background:linear-gradient(180deg,#2d3132,#1f2223);box-shadow:inset 0 1px 0 #ffffff1f,0 8px 24px -8px #000}nav .plate.on,.gm button.on{background:linear-gradient(160deg,#c9f7c5,#7fdc95)}
+.paper{background:radial-gradient(55% 60% at 104% 104%,#3f8a55,transparent 80%),radial-gradient(50% 45% at 70% 110%,#1e4a30,transparent),linear-gradient(180deg,#292d2e,#1e2122);box-shadow:inset 0 1px 0 #ffffff1c}.paper.hp{background:linear-gradient(180deg,#292d2e,#1e2122)}.paper.flat{background:#202324;box-shadow:none}.seg,.gm,.swb{box-shadow:inset 0 1px 0 #ffffff14}
+#day [data-h=ua] .kr{right:-24px;top:-20px}@media(min-width:900px){#day .t .kr{width:112px;height:112px}}
+@media(max-height:605px) and (max-width:899px){.mi{display:none}.st{height:46px}}
